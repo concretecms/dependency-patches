@@ -34,6 +34,9 @@
         "Fix PHP 8 compatibility": "gettext/gettext/php8-compatibility.patch",
         "Fix wrong conversion in PhpCode": "gettext/gettext/fix-wrong-conversion.patch"
       },
+      "laminas/laminas-cache:3.1.3": {
+        "Prevent CaptureCache from writing outside public_dir (GHSA-f2f7-8c6f-xq76)": "laminas/laminas-cache/ghsa-f2f7-8c6f-xq76-capturecache-path-traversal.patch"
+      },
       "laminas/laminas-code:3.4.1": {
         "Add PHP 8.1 compatibility": "laminas/laminas-code/php8.1-compatibility.patch"
       },
@@ -41,7 +44,11 @@
         "Add PHP 8 compatibility": "lcobucci/jwt/php8-compatibility.patch"
       },
       "lcobucci/jwt:3.4.6": {
-        "Add PHP 8 compatibility": "lcobucci/jwt/php8-compatibility.patch"
+        "Add PHP 8 compatibility": "lcobucci/jwt/php8-compatibility.patch",
+        "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v3.patch"
+      },
+      "lcobucci/jwt:4.3.0": {
+        "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v4.patch"
       },
       "league/flysystem:1.1.10": {
         "Report malformed UTF-8 as a corrupted path (CVE-2026-102601)": "league/flysystem/cve-2026-102601-malformed-utf8-path.patch"
@@ -53,8 +60,15 @@
         "Add PHP 8.1 compatibility": "league/url/php8.1-compatibility.patch",
         "Fix the PHPDoc of the setters of Url and UrlImmutable": "league/url/setters-phpdoc.patch"
       },
+      "nesbot/carbon:2.73.0": {
+        "Make isoFormat() and translatedFormat() linear in the format length (CVE-2026-141398)": "nesbot/carbon/cve-2026-141398-isoformat-quadratic-time.patch",
+        "Make CarbonInterval::fromString() linear in the number of parts (CVE-2026-140253)": "nesbot/carbon/cve-2026-140253-interval-fromstring-quadratic-time.patch"
+      },
       "phpunit/phpunit:4.8.36": {
         "Avoid each() in Getopt": "phpunit/phpunit/Getopt-each.patch"
+      },
+      "predis/predis:1.1.10": {
+        "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch"
       },
       "primal/color:1.0.1": {
         "Fix PHP 8 compatibility": "primal/color/php8-compatibility.patch"

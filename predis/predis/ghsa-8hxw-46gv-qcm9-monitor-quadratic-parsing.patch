@@ -1,0 +1,19 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Mon, 14 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)
+
+Backport of https://github.com/predis/predis/commit/3e12b8acdb1a7bae09b834e824f38ab44b922898
+
+Co-authored-by: Till Krüss <tillkruss@users.noreply.github.com>
+
+--- a/src/Monitor/Consumer.php
++++ b/src/Monitor/Consumer.php
+@@ -164,7 +164,7 @@
+             return ' ';
+         };
+
+-        $event = preg_replace_callback('/ \(db (\d+)\) | \[(\d+) (.*?)\] /', $callback, $event, 1);
++        $event = preg_replace_callback('/\A\d+(?:\.\d+)?\K(?: \(db (\d+)\) | \[(\d+) (.*?)\] )/', $callback, $event, 1);
+         @list($timestamp, $command, $arguments) = explode(' ', $event, 3);
+
+         return (object) array(
