@@ -60,6 +60,10 @@
         "Add PHP 8.1 compatibility": "league/url/php8.1-compatibility.patch",
         "Fix the PHPDoc of the setters of Url and UrlImmutable": "league/url/setters-phpdoc.patch"
       },
+      "nesbot/carbon:2.73.0": {
+        "Make isoFormat() and translatedFormat() linear in the format length (CVE-2026-141398)": "nesbot/carbon/cve-2026-141398-isoformat-quadratic-time.patch",
+        "Make CarbonInterval::fromString() linear in the number of parts (CVE-2026-140253)": "nesbot/carbon/cve-2026-140253-interval-fromstring-quadratic-time.patch"
+      },
       "phpunit/phpunit:4.8.36": {
         "Avoid each() in Getopt": "phpunit/phpunit/Getopt-each.patch"
       },
