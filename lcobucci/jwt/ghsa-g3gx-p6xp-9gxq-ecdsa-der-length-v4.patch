@@ -1,0 +1,43 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Mon, 14 Dec 2026 14:00:00 +0000
+Subject: [PATCH] Zero-pad DER length bytes in ECDSA signature conversion
+ (GHSA-g3gx-p6xp-9gxq)
+
+Backport of https://github.com/lcobucci/jwt/commit/4aaf5c98138e88eed10f2bca31081f829e0b996d
+
+Co-authored-by: Filippo Tessarotto <zoeslam@gmail.com>
+
+--- a/src/Signer/Ecdsa/MultibyteStringConverter.php
++++ b/src/Signer/Ecdsa/MultibyteStringConverter.php
+@@ -60,9 +60,9 @@ final class MultibyteStringConverter implements SignatureConverter
+ 
+         $asn1 = hex2bin(
+             self::ASN1_SEQUENCE
+-            . $lengthPrefix . dechex($totalLength)
+-            . self::ASN1_INTEGER . dechex($lengthR) . $pointR
+-            . self::ASN1_INTEGER . dechex($lengthS) . $pointS
++            . $lengthPrefix . self::encodeLength($totalLength)
++            . self::ASN1_INTEGER . self::encodeLength($lengthR) . $pointR
++            . self::ASN1_INTEGER . self::encodeLength($lengthS) . $pointS
+         );
+         assert(is_string($asn1));
+ 
+@@ -74,6 +74,18 @@ final class MultibyteStringConverter implements SignatureConverter
+         return (int) (mb_strlen($data, '8bit') / self::BYTE_SIZE);
+     }
+ 
++    /**
++     * Encodes a length as hex, ensuring it always uses full octets.
++     *
++     * {@see dechex()} drops the leading zero of a single-digit value (e.g. `1`
++     * instead of `01`), which produces an odd-length hex string that
++     * {@see hex2bin()} rejects. Padding to {@see self::BYTE_SIZE} keeps it even.
++     */
++    private static function encodeLength(int $length): string
++    {
++        return str_pad(dechex($length), self::BYTE_SIZE, '0', STR_PAD_LEFT);
++    }
++
+     private static function preparePositiveInteger(string $data): string
+     {
+         if (mb_substr($data, 0, self::BYTE_SIZE, '8bit') > self::ASN1_BIG_INTEGER_LIMIT) {
