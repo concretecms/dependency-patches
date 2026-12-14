@@ -72,6 +72,10 @@ function createComposerJson(string $dir, string $packageName, string $packageVer
         'require' => [
             $packageName => $packageVersion,
         ],
+        // laminas/laminas-cache requires a storage adapter: Concrete CMS provides its own
+        'provide' => [
+            'laminas/laminas-cache-storage-implementation' => '1.0',
+        ],
         'config' => [
             'allow-plugins' => true,
             'audit' => [
