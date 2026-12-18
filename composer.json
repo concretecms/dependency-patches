@@ -27,6 +27,9 @@
         "Fix UnitOfWork::createEntity()": "doctrine/orm/UnitOfWork-createEntity-continue.patch",
         "Fix access array offset on value of type null": "doctrine/orm/access-array-offset-on-null.patch"
       },
+      "doctrine/persistence:3.4.5": {
+        "Add PHP 8.6 compatibility": "doctrine/persistence/php8.6-compatibility.patch"
+      },
       "egulias/email-validator:1.2.15": {
         "Fix access array offset on value of type null": "egulias/email-validator/access-array-offset-on-null.patch"
       },
