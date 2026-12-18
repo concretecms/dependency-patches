@@ -1,0 +1,140 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:44 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- use shell_exec() instead of the backtick operator (deprecated since PHP 8.5)
+- call curl_close() only before PHP 8.0 (deprecated since PHP 8.5)
+
+--- a/src/Monolog/Handler/Curl/Util.php
++++ b/src/Monolog/Handler/Curl/Util.php
+@@ -39,7 +39,9 @@
+                     $curlError = curl_error($ch);
+ 
+                     if ($closeAfterDone) {
+-                        curl_close($ch);
++                        if (\PHP_VERSION_ID < 80000) {
++                            curl_close($ch);
++                        }
+                     }
+ 
+                     throw new \RuntimeException(sprintf('Curl error (code %s): %s', $curlErrno, $curlError));
+@@ -49,7 +51,9 @@
+             }
+ 
+             if ($closeAfterDone) {
+-                curl_close($ch);
++                if (\PHP_VERSION_ID < 80000) {
++                    curl_close($ch);
++                }
+             }
+             break;
+         }
+--- a/src/Monolog/Handler/FilterHandler.php
++++ b/src/Monolog/Handler/FilterHandler.php
+@@ -140,7 +140,7 @@
+      *
+      * @return HandlerInterface
+      */
+-    public function getHandler(array $record = null)
++    public function getHandler(?array $record = null)
+     {
+         if (!$this->handler instanceof HandlerInterface) {
+             $this->handler = call_user_func($this->handler, $record, $this);
+--- a/src/Monolog/Handler/FingersCrossedHandler.php
++++ b/src/Monolog/Handler/FingersCrossedHandler.php
+@@ -175,7 +175,7 @@
+      *
+      * @return HandlerInterface
+      */
+-    public function getHandler(array $record = null)
++    public function getHandler(?array $record = null)
+     {
+         if (!$this->handler instanceof HandlerInterface) {
+             $this->handler = call_user_func($this->handler, $record, $this);
+--- a/src/Monolog/Handler/PHPConsoleHandler.php
++++ b/src/Monolog/Handler/PHPConsoleHandler.php
+@@ -73,7 +73,7 @@
+      * @param  bool           $bubble
+      * @throws Exception
+      */
+-    public function __construct(array $options = array(), Connector $connector = null, $level = Logger::DEBUG, $bubble = true)
++    public function __construct(array $options = array(), ?Connector $connector = null, $level = Logger::DEBUG, $bubble = true)
+     {
+         if (!class_exists('PhpConsole\Connector')) {
+             throw new Exception('PHP Console library not found. See https://github.com/barbushin/php-console#installation');
+@@ -93,7 +93,7 @@
+         return array_replace($this->options, $options);
+     }
+ 
+-    private function initConnector(Connector $connector = null)
++    private function initConnector(?Connector $connector = null)
+     {
+         if (!$connector) {
+             if ($this->options['dataStorage']) {
+--- a/src/Monolog/Handler/SamplingHandler.php
++++ b/src/Monolog/Handler/SamplingHandler.php
+@@ -81,7 +81,7 @@
+      *
+      * @return HandlerInterface
+      */
+-    public function getHandler(array $record = null)
++    public function getHandler(?array $record = null)
+     {
+         if (!$this->handler instanceof HandlerInterface) {
+             $this->handler = call_user_func($this->handler, $record, $this);
+--- a/src/Monolog/Handler/Slack/SlackRecord.php
++++ b/src/Monolog/Handler/Slack/SlackRecord.php
+@@ -86,7 +86,7 @@
+      */
+     private $normalizerFormatter;
+ 
+-    public function __construct($channel = null, $username = null, $useAttachment = true, $userIcon = null, $useShortAttachment = false, $includeContextAndExtra = false, array $excludeFields = array(), FormatterInterface $formatter = null)
++    public function __construct($channel = null, $username = null, $useAttachment = true, $userIcon = null, $useShortAttachment = false, $includeContextAndExtra = false, array $excludeFields = array(), ?FormatterInterface $formatter = null)
+     {
+         $this->channel = $channel;
+         $this->username = $username;
+--- a/src/Monolog/Processor/GitProcessor.php
++++ b/src/Monolog/Processor/GitProcessor.php
+@@ -51,7 +51,7 @@
+             return self::$cache;
+         }
+ 
+-        $branches = `git branch -v --no-abbrev`;
++        $branches = shell_exec('git branch -v --no-abbrev');
+         if ($branches && preg_match('{^\* (.+?)\s+([a-f0-9]{40})(?:\s|$)}m', $branches, $matches)) {
+             return self::$cache = array(
+                 'branch' => $matches[1],
+--- a/src/Monolog/Processor/MercurialProcessor.php
++++ b/src/Monolog/Processor/MercurialProcessor.php
+@@ -50,7 +50,7 @@
+             return self::$cache;
+         }
+ 
+-        $result = explode(' ', trim(`hg id -nb`));
++        $result = explode(' ', trim(shell_exec('hg id -nb')));
+         if (count($result) >= 3) {
+             return self::$cache = array(
+                 'branch' => $result[1],
+--- a/src/Monolog/Processor/WebProcessor.php
++++ b/src/Monolog/Processor/WebProcessor.php
+@@ -42,7 +42,7 @@
+      * @param array|\ArrayAccess $serverData  Array or object w/ ArrayAccess that provides access to the $_SERVER data
+      * @param array|null         $extraFields Field names and the related key inside $serverData to be added. If not provided it defaults to: url, ip, http_method, server, referrer
+      */
+-    public function __construct($serverData = null, array $extraFields = null)
++    public function __construct($serverData = null, ?array $extraFields = null)
+     {
+         if (null === $serverData) {
+             $this->serverData = &$_SERVER;
+--- a/src/Monolog/SignalHandler.php
++++ b/src/Monolog/SignalHandler.php
+@@ -64,7 +64,7 @@
+         return $this;
+     }
+ 
+-    public function handleSignal($signo, array $siginfo = null)
++    public function handleSignal($signo, ?array $siginfo = null)
+     {
+         static $signals = array();
+ 
