@@ -1,0 +1,28 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:57 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/EventListener/PsrResponseListener.php
++++ b/EventListener/PsrResponseListener.php
+@@ -19,7 +19,7 @@
+ {
+     private $httpFoundationFactory;
+ 
+-    public function __construct(HttpFoundationFactoryInterface $httpFoundationFactory = null)
++    public function __construct(?HttpFoundationFactoryInterface $httpFoundationFactory = null)
+     {
+         $this->httpFoundationFactory = $httpFoundationFactory ?? new HttpFoundationFactory();
+     }
+--- a/Factory/UploadedFile.php
++++ b/Factory/UploadedFile.php
+@@ -52,7 +52,7 @@
+     /**
+      * {@inheritdoc}
+      */
+-    public function move(string $directory, string $name = null): File
++    public function move(string $directory, ?string $name = null): File
+     {
+         if (!$this->isValid() || $this->test) {
+             return parent::move($directory, $name);
