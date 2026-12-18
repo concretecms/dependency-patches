@@ -1,0 +1,26 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:33 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/ElementReference/Subject.php
++++ b/src/ElementReference/Subject.php
+@@ -115,7 +115,7 @@
+     {
+         $onPath = array();
+         foreach ($subjects as $subject) {
+-            $onPath[spl_object_hash($subject)] = true;
++            $onPath[spl_object_id($subject)] = true;
+         }
+ 
+         return $this->findLoop($onPath, $level);
+@@ -139,7 +139,7 @@
+             throw new \enshrined\svgSanitize\Exceptions\NestingException('Nesting level too high, aborting', 1570713498, null, $this->getElement());
+         }
+ 
+-        $key = spl_object_hash($this);
++        $key = spl_object_id($this);
+         if (isset($onPath[$key])) {
+             return true;
+         }
