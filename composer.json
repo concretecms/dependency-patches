@@ -89,7 +89,8 @@
       },
       "symfony/psr-http-message-bridge:2.3.1": {
         "Keep the query string in sync with the query params (CVE-2026-149647)": "symfony/psr-http-message-bridge/cve-2026-149647-sync-query-string.patch",
-        "Ignore the header names that contain underscores (CVE-2026-149648)": "symfony/psr-http-message-bridge/cve-2026-149648-ignore-underscore-headers.patch"
+        "Ignore the header names that contain underscores (CVE-2026-149648)": "symfony/psr-http-message-bridge/cve-2026-149648-ignore-underscore-headers.patch",
+        "Add PHP 8.6 compatibility": "symfony/psr-http-message-bridge/php8.6-compatibility.patch"
       },
       "tedivm/jshrink:1.1.0": {
         "Fix continue switch in Minifier": "tedivm/jshrink/fix-minifier-loop.patch",
