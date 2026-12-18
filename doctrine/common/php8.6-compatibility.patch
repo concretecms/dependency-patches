@@ -1,0 +1,16 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:01:47 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/src/Util/Debug.php
++++ b/src/Util/Debug.php
+@@ -180,6 +180,6 @@
+      */
+     public static function toString($obj)
+     {
+-        return method_exists($obj, '__toString') ? (string) $obj : get_class($obj) . '@' . spl_object_hash($obj);
++        return method_exists($obj, '__toString') ? (string) $obj : get_class($obj) . '@' . (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($obj)) : \spl_object_hash($obj));
+     }
+ }
