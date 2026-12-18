@@ -1,0 +1,19 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:22 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call curl_close() only before PHP 8.0 (deprecated since PHP 8.5)
+
+--- a/Internal/CurlClientState.php
++++ b/Internal/CurlClientState.php
+@@ -88,7 +88,9 @@
+         foreach ($this->pushedResponses as $url => $response) {
+             $this->logger && $this->logger->debug(sprintf('Unused pushed response: "%s"', $url));
+             curl_multi_remove_handle($this->handle, $response->handle);
+-            curl_close($response->handle);
++            if (\PHP_VERSION_ID < 80000) {
++                curl_close($response->handle);
++            }
+         }
+ 
+         $this->pushedResponses = [];
