@@ -1,0 +1,167 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:35 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Builder.php
++++ b/src/Builder.php
+@@ -81,8 +81,8 @@
+      * @param ClaimFactory $claimFactory
+      */
+     public function __construct(
+-        Encoder $encoder = null,
+-        ClaimFactory $claimFactory = null
++        ?Encoder $encoder = null,
++        ?ClaimFactory $claimFactory = null
+     ) {
+         $this->encoder = $encoder ?: new Encoder();
+         $this->claimFactory = $claimFactory ?: new ClaimFactory();
+@@ -518,7 +518,7 @@
+      *
+      * @return Token
+      */
+-    public function getToken(Signer $signer = null, Key $key = null)
++    public function getToken(?Signer $signer = null, ?Key $key = null)
+     {
+         if ($signer === null || $key === null) {
+             trigger_error('Not specifying the signer and key to Builder#getToken() is deprecated. Please move the arguments from Builder#sign() to Builder#getToken().', E_USER_DEPRECATED);
+@@ -579,7 +579,7 @@
+      *
+      * @return Signature
+      */
+-    private function createSignature($payload, Signer $signer = null, Key $key = null)
++    private function createSignature($payload, ?Signer $signer = null, ?Key $key = null)
+     {
+         if ($signer === null || $key === null) {
+             return Signature::fromEmptyData();
+--- a/src/Configuration.php
++++ b/src/Configuration.php
+@@ -43,8 +43,8 @@
+         Signer $signer,
+         Key $signingKey,
+         Key $verificationKey,
+-        Encoder $encoder = null,
+-        Decoder $decoder = null
++        ?Encoder $encoder = null,
++        ?Decoder $decoder = null
+     ) {
+         $this->signer          = $signer;
+         $this->signingKey      = $signingKey;
+@@ -62,8 +62,8 @@
+         Signer $signer,
+         Key $signingKey,
+         Key $verificationKey,
+-        Encoder $encoder = null,
+-        Decoder $decoder = null
++        ?Encoder $encoder = null,
++        ?Decoder $decoder = null
+     ) {
+         return new self(
+             $signer,
+@@ -78,8 +78,8 @@
+     public static function forSymmetricSigner(
+         Signer $signer,
+         Key $key,
+-        Encoder $encoder = null,
+-        Decoder $decoder = null
++        ?Encoder $encoder = null,
++        ?Decoder $decoder = null
+     ) {
+         return new self(
+             $signer,
+@@ -92,8 +92,8 @@
+ 
+     /** @return self */
+     public static function forUnsecuredSigner(
+-        Encoder $encoder = null,
+-        Decoder $decoder = null
++        ?Encoder $encoder = null,
++        ?Decoder $decoder = null
+     ) {
+         $key = InMemory::plainText('');
+ 
+--- a/src/Parser.php
++++ b/src/Parser.php
+@@ -38,7 +38,7 @@
+      *
+      * @param Decoder $decoder
+      */
+-    public function __construct(Decoder $decoder = null)
++    public function __construct(?Decoder $decoder = null)
+     {
+         $this->decoder = $decoder ?: new Decoder();
+     }
+--- a/src/Signer/Ecdsa.php
++++ b/src/Signer/Ecdsa.php
+@@ -24,7 +24,7 @@
+      */
+     private $converter;
+ 
+-    public function __construct(SignatureConverter $converter = null)
++    public function __construct(?SignatureConverter $converter = null)
+     {
+         $this->converter = $converter ?: new MultibyteStringConverter();
+     }
+--- a/src/Signer/Key/FileCouldNotBeRead.php
++++ b/src/Signer/Key/FileCouldNotBeRead.php
+@@ -9,7 +9,7 @@
+     final class FileCouldNotBeRead extends InvalidArgumentException implements Exception
+     {
+         /** @return self */
+-        public static function onPath(string $path, \Throwable $cause = null)
++        public static function onPath(string $path, ?\Throwable $cause = null)
+         {
+             return new self(
+                 'The path "' . $path . '" does not contain a valid key file',
+@@ -27,7 +27,7 @@
+          *
+          * @return self
+          */
+-        public static function onPath($path, \Exception $cause = null)
++        public static function onPath($path, ?\Exception $cause = null)
+         {
+             return new self(
+                 'The path "' . $path . '" does not contain a valid key file',
+--- a/src/Token.php
++++ b/src/Token.php
+@@ -72,9 +72,9 @@
+     public function __construct(
+         $headers = ['alg' => 'none'],
+         $claims = [],
+-        Signature $signature = null,
++        ?Signature $signature = null,
+         array $payload = ['', ''],
+-        Factory $claimFactory = null
++        ?Factory $claimFactory = null
+     ) {
+         $this->headers = $this->convertToDataSet($headers, $payload[0]);
+         $this->claims = $this->convertToDataSet($claims, $payload[1]);
+@@ -289,7 +289,7 @@
+      *
+      * @return bool
+      */
+-    public function isExpired(DateTimeInterface $now = null)
++    public function isExpired(?DateTimeInterface $now = null)
+     {
+         if (! $this->claims->has('exp')) {
+             return false;
+--- a/src/Validation/Constraint/ValidAt.php
++++ b/src/Validation/Constraint/ValidAt.php
+@@ -17,14 +17,14 @@
+     /** @var DateInterval */
+     private $leeway;
+ 
+-    public function __construct(Clock $clock, DateInterval $leeway = null)
++    public function __construct(Clock $clock, ?DateInterval $leeway = null)
+     {
+         $this->clock  = $clock;
+         $this->leeway = $this->guardLeeway($leeway);
+     }
+ 
+     /** @return DateInterval */
+-    private function guardLeeway(DateInterval $leeway = null)
++    private function guardLeeway(?DateInterval $leeway = null)
+     {
+         if ($leeway === null) {
+             return new DateInterval('PT0S');

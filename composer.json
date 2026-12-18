@@ -45,7 +45,8 @@
       },
       "lcobucci/jwt:3.4.6": {
         "Add PHP 8 compatibility": "lcobucci/jwt/php8-compatibility.patch",
-        "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v3.patch"
+        "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v3.patch",
+        "Add PHP 8.6 compatibility": "lcobucci/jwt/php8.6-compatibility.patch"
       },
       "lcobucci/jwt:4.3.0": {
         "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v4.patch"
