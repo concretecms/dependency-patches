@@ -1,0 +1,44 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:32 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+
+--- a/Internal/Hydrator.php
++++ b/Internal/Hydrator.php
+@@ -79,7 +79,7 @@
+                         if ("\0" === $name) {
+                             foreach ($values as $i => $v) {
+                                 for ($j = 0; $j < \count($v); ++$j) {
+-                                    $objects[$i]->attach($v[$j], $v[++$j]);
++                                    $objects[$i]->offsetSet($v[$j], $v[++$j]);
+                                 }
+                             }
+                             continue;
+@@ -126,7 +126,9 @@
+         $propertySetters = [];
+         foreach ($classReflector->getProperties() as $propertyReflector) {
+             if (!$propertyReflector->isStatic()) {
+-                $propertyReflector->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $propertyReflector->setAccessible(true);
++                }
+                 $propertySetters[$propertyReflector->name] = \Closure::fromCallable([$propertyReflector, 'setValue']);
+             }
+         }
+--- a/Internal/Registry.php
++++ b/Internal/Registry.php
+@@ -132,8 +132,10 @@
+                     new \ReflectionProperty(\Error::class, 'trace'),
+                     new \ReflectionProperty(\Exception::class, 'trace'),
+                 ];
+-                $setTrace[0]->setAccessible(true);
+-                $setTrace[1]->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $setTrace[0]->setAccessible(true);
++                    $setTrace[1]->setAccessible(true);
++                }
+                 $setTrace[0] = \Closure::fromCallable([$setTrace[0], 'setValue']);
+                 $setTrace[1] = \Closure::fromCallable([$setTrace[1], 'setValue']);
+             }
