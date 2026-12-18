@@ -1,0 +1,70 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:18 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/Event/ConsoleErrorEvent.php
++++ b/Event/ConsoleErrorEvent.php
+@@ -47,7 +47,9 @@
+         $this->exitCode = $exitCode;
+ 
+         $r = new \ReflectionProperty($this->error, 'code');
+-        $r->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $r->setAccessible(true);
++        }
+         $r->setValue($this->error, $this->exitCode);
+     }
+ 
+--- a/Helper/ProcessHelper.php
++++ b/Helper/ProcessHelper.php
+@@ -63,7 +63,7 @@
+         }
+ 
+         if ($verbosity <= $output->getVerbosity()) {
+-            $output->write($formatter->start(spl_object_hash($process), $this->escapeString($process->getCommandLine())));
++            $output->write($formatter->start((\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($process)) : \spl_object_hash($process)), $this->escapeString($process->getCommandLine())));
+         }
+ 
+         if ($output->isDebug()) {
+@@ -74,7 +74,7 @@
+ 
+         if ($verbosity <= $output->getVerbosity()) {
+             $message = $process->isSuccessful() ? 'Command ran successfully' : sprintf('%s Command did not run successfully', $process->getExitCode());
+-            $output->write($formatter->stop(spl_object_hash($process), $message, $process->isSuccessful()));
++            $output->write($formatter->stop((\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($process)) : \spl_object_hash($process)), $message, $process->isSuccessful()));
+         }
+ 
+         if (!$process->isSuccessful() && null !== $error) {
+@@ -121,7 +121,7 @@
+         $formatter = $this->getHelperSet()->get('debug_formatter');
+ 
+         return function ($type, $buffer) use ($output, $process, $callback, $formatter) {
+-            $output->write($formatter->progress(spl_object_hash($process), $this->escapeString($buffer), Process::ERR === $type));
++            $output->write($formatter->progress((\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($process)) : \spl_object_hash($process)), $this->escapeString($buffer), Process::ERR === $type));
+ 
+             if (null !== $callback) {
+                 $callback($type, $buffer);
+--- a/Tester/TesterTrait.php
++++ b/Tester/TesterTrait.php
+@@ -169,12 +169,16 @@
+ 
+             $reflectedOutput = new \ReflectionObject($this->output);
+             $strErrProperty = $reflectedOutput->getProperty('stderr');
+-            $strErrProperty->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $strErrProperty->setAccessible(true);
++            }
+             $strErrProperty->setValue($this->output, $errorOutput);
+ 
+             $reflectedParent = $reflectedOutput->getParentClass();
+             $streamProperty = $reflectedParent->getProperty('stream');
+-            $streamProperty->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $streamProperty->setAccessible(true);
++            }
+             $streamProperty->setValue($this->output, fopen('php://memory', 'w', false));
+         }
+     }
