@@ -1,0 +1,26 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:52 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/NodeVisitor/SafeAnalysisNodeVisitor.php
++++ b/src/NodeVisitor/SafeAnalysisNodeVisitor.php
+@@ -30,7 +30,7 @@
+ 
+     public function getSafe(Node $node)
+     {
+-        $hash = spl_object_hash($node);
++        $hash = spl_object_id($node);
+         if (!isset($this->data[$hash])) {
+             return;
+         }
+@@ -50,7 +50,7 @@
+ 
+     private function setSafe(Node $node, array $safe): void
+     {
+-        $hash = spl_object_hash($node);
++        $hash = spl_object_id($node);
+         if (isset($this->data[$hash])) {
+             foreach ($this->data[$hash] as &$bucket) {
+                 if ($bucket['key'] === $node) {
