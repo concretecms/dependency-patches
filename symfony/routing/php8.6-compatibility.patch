@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:29 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/RouteCollectionBuilder.php
++++ b/RouteCollectionBuilder.php
+@@ -129,7 +129,7 @@
+     {
+         if (null === $name) {
+             // used as a flag to know which routes will need a name later
+-            $name = '_unnamed_route_'.spl_object_hash($route);
++            $name = '_unnamed_route_'.(\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($route)) : \spl_object_hash($route));
+         }
+ 
+         $this->routes[$name] = $route;
