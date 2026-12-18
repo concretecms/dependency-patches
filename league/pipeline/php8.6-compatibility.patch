@@ -1,0 +1,37 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:44 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Pipeline.php
++++ b/src/Pipeline.php
+@@ -15,7 +15,7 @@
+      */
+     private $processor;
+ 
+-    public function __construct(ProcessorInterface $processor = null, callable ...$stages)
++    public function __construct(?ProcessorInterface $processor = null, callable ...$stages)
+     {
+         $this->processor = $processor ?? new FingersCrossedProcessor;
+         $this->stages = $stages;
+--- a/src/PipelineBuilder.php
++++ b/src/PipelineBuilder.php
+@@ -20,7 +20,7 @@
+         return $this;
+     }
+ 
+-    public function build(ProcessorInterface $processor = null): PipelineInterface
++    public function build(?ProcessorInterface $processor = null): PipelineInterface
+     {
+         return new Pipeline($processor, ...$this->stages);
+     }
+--- a/src/PipelineBuilderInterface.php
++++ b/src/PipelineBuilderInterface.php
+@@ -15,5 +15,5 @@
+     /**
+      * Build a new Pipeline object.
+      */
+-    public function build(ProcessorInterface $processor = null): PipelineInterface;
++    public function build(?ProcessorInterface $processor = null): PipelineInterface;
+ }
