@@ -87,6 +87,9 @@
       "symfony/http-foundation:5.4.59": {
         "Add PHP 8.6 compatibility": "symfony/http-foundation/php8.6-compatibility.patch"
       },
+      "symfony/messenger:5.4.54": {
+        "Add PHP 8.6 compatibility": "symfony/messenger/php8.6-compatibility.patch"
+      },
       "symfony/psr-http-message-bridge:2.3.1": {
         "Keep the query string in sync with the query params (CVE-2026-149647)": "symfony/psr-http-message-bridge/cve-2026-149647-sync-query-string.patch",
         "Ignore the header names that contain underscores (CVE-2026-149648)": "symfony/psr-http-message-bridge/cve-2026-149648-ignore-underscore-headers.patch"
