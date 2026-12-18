@@ -1,0 +1,26 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:40 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Manager.php
++++ b/src/Manager.php
+@@ -80,7 +80,7 @@
+      */
+     private $scopeFactory;
+ 
+-    public function __construct(ScopeFactoryInterface $scopeFactory = null)
++    public function __construct(?ScopeFactoryInterface $scopeFactory = null)
+     {
+         $this->scopeFactory = $scopeFactory ?: new ScopeFactory();
+     }
+@@ -96,7 +96,7 @@
+      *
+      * @return Scope
+      */
+-    public function createData(ResourceInterface $resource, $scopeIdentifier = null, Scope $parentScopeInstance = null)
++    public function createData(ResourceInterface $resource, $scopeIdentifier = null, ?Scope $parentScopeInstance = null)
+     {
+         if ($parentScopeInstance !== null) {
+             return $this->scopeFactory->createChildScopeFor($this, $parentScopeInstance, $resource, $scopeIdentifier);
