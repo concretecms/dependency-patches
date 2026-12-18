@@ -1,0 +1,166 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:01:48 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use {$var} instead of ${var} in strings (deprecated since PHP 8.2)
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+
+--- a/lib/Doctrine/DBAL/DBALException.php
++++ b/lib/Doctrine/DBAL/DBALException.php
+@@ -301,14 +301,14 @@
+     public static function typeNotRegistered(Type $type): self
+     {
+         return new Exception(
+-            sprintf('Type of the class %s@%s is not registered.', get_class($type), spl_object_hash($type))
++            sprintf('Type of the class %s@%s is not registered.', get_class($type), (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($type)) : \spl_object_hash($type)))
+         );
+     }
+ 
+     public static function typeAlreadyRegistered(Type $type): self
+     {
+         return new Exception(
+-            sprintf('Type of the class %s@%s is already registered.', get_class($type), spl_object_hash($type))
++            sprintf('Type of the class %s@%s is already registered.', get_class($type), (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($type)) : \spl_object_hash($type)))
+         );
+     }
+ }
+--- a/lib/Doctrine/DBAL/Driver/IBMDB2/DB2Statement.php
++++ b/lib/Doctrine/DBAL/Driver/IBMDB2/DB2Statement.php
+@@ -485,7 +485,9 @@
+         $destinationProperties = array_change_key_case($destinationClassReflection->getProperties(), CASE_LOWER);
+ 
+         foreach ($sourceReflection->getProperties() as $sourceProperty) {
+-            $sourceProperty->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $sourceProperty->setAccessible(true);
++            }
+ 
+             $name  = $sourceProperty->getName();
+             $value = $sourceProperty->getValue($sourceObject);
+@@ -494,7 +496,9 @@
+             if ($destinationClassReflection->hasProperty($name)) {
+                 $destinationProperty = $destinationClassReflection->getProperty($name);
+ 
+-                $destinationProperty->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $destinationProperty->setAccessible(true);
++                }
+                 $destinationProperty->setValue($destinationClass, $value);
+ 
+                 continue;
+@@ -507,7 +511,9 @@
+             if (isset($destinationProperties[$name])) {
+                 $destinationProperty = $destinationProperties[$name];
+ 
+-                $destinationProperty->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $destinationProperty->setAccessible(true);
++                }
+                 $destinationProperty->setValue($destinationClass, $value);
+ 
+                 continue;
+--- a/lib/Doctrine/DBAL/Driver/Mysqli/Exception/ConnectionError.php
++++ b/lib/Doctrine/DBAL/Driver/Mysqli/Exception/ConnectionError.php
+@@ -24,7 +24,9 @@
+     public static function upcast(mysqli_sql_exception $exception): self
+     {
+         $p = new ReflectionProperty(mysqli_sql_exception::class, 'sqlstate');
+-        $p->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $p->setAccessible(true);
++        }
+ 
+         return new self($exception->getMessage(), $p->getValue($exception), $exception->getCode(), $exception);
+     }
+--- a/lib/Doctrine/DBAL/Driver/Mysqli/Exception/ConnectionFailed.php
++++ b/lib/Doctrine/DBAL/Driver/Mysqli/Exception/ConnectionFailed.php
+@@ -29,7 +29,9 @@
+     public static function upcast(mysqli_sql_exception $exception): self
+     {
+         $p = new ReflectionProperty(mysqli_sql_exception::class, 'sqlstate');
+-        $p->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $p->setAccessible(true);
++        }
+ 
+         return new self($exception->getMessage(), $p->getValue($exception), $exception->getCode(), $exception);
+     }
+--- a/lib/Doctrine/DBAL/Driver/Mysqli/Exception/StatementError.php
++++ b/lib/Doctrine/DBAL/Driver/Mysqli/Exception/StatementError.php
+@@ -24,7 +24,9 @@
+     public static function upcast(mysqli_sql_exception $exception): self
+     {
+         $p = new ReflectionProperty(mysqli_sql_exception::class, 'sqlstate');
+-        $p->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $p->setAccessible(true);
++        }
+ 
+         return new self($exception->getMessage(), $p->getValue($exception), $exception->getCode(), $exception);
+     }
+--- a/lib/Doctrine/DBAL/Driver/SQLAnywhere/SQLAnywhereStatement.php
++++ b/lib/Doctrine/DBAL/Driver/SQLAnywhere/SQLAnywhereStatement.php
+@@ -449,7 +449,9 @@
+         $destinationClassReflection = new ReflectionObject($destinationClass);
+ 
+         foreach ($sourceReflection->getProperties() as $sourceProperty) {
+-            $sourceProperty->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $sourceProperty->setAccessible(true);
++            }
+ 
+             $name  = $sourceProperty->getName();
+             $value = $sourceProperty->getValue($sourceObject);
+@@ -457,7 +459,9 @@
+             if ($destinationClassReflection->hasProperty($name)) {
+                 $destinationProperty = $destinationClassReflection->getProperty($name);
+ 
+-                $destinationProperty->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $destinationProperty->setAccessible(true);
++                }
+                 $destinationProperty->setValue($destinationClass, $value);
+             } else {
+                 $destinationClass->$name = $value;
+--- a/lib/Doctrine/DBAL/Platforms/PostgreSqlPlatform.php
++++ b/lib/Doctrine/DBAL/Platforms/PostgreSqlPlatform.php
+@@ -871,7 +871,7 @@
+             return $callback(true);
+         }
+ 
+-        throw new UnexpectedValueException("Unrecognized boolean literal '${value}'");
++        throw new UnexpectedValueException("Unrecognized boolean literal '{$value}'");
+     }
+ 
+     /**
+--- a/lib/Doctrine/DBAL/Schema/Visitor/DropSchemaSqlCollector.php
++++ b/lib/Doctrine/DBAL/Schema/Visitor/DropSchemaSqlCollector.php
+@@ -40,7 +40,7 @@
+      */
+     public function acceptTable(Table $table)
+     {
+-        $this->tables->attach($table);
++        $this->tables->offsetSet($table);
+     }
+ 
+     /**
+@@ -52,7 +52,7 @@
+             throw SchemaException::namedForeignKeyRequired($localTable, $fkConstraint);
+         }
+ 
+-        $this->constraints->attach($fkConstraint, $localTable);
++        $this->constraints->offsetSet($fkConstraint, $localTable);
+     }
+ 
+     /**
+@@ -60,7 +60,7 @@
+      */
+     public function acceptSequence(Sequence $sequence)
+     {
+-        $this->sequences->attach($sequence);
++        $this->sequences->offsetSet($sequence);
+     }
+ 
+     /**
