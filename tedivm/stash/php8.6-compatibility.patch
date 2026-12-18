@@ -1,0 +1,28 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:59 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Stash/Pool.php
++++ b/src/Stash/Pool.php
+@@ -91,7 +91,7 @@
+      *
+      * @param DriverInterface $driver
+      */
+-    public function __construct(DriverInterface $driver = null)
++    public function __construct(?DriverInterface $driver = null)
+     {
+         if (isset($driver)) {
+             $this->setDriver($driver);
+--- a/src/Stash/Utilities.php
++++ b/src/Stash/Utilities.php
+@@ -100,7 +100,7 @@
+      * @param  DriverInterface $driver
+      * @return string          Path for Stash files
+      */
+-    public static function getBaseDirectory(DriverInterface $driver = null)
++    public static function getBaseDirectory(?DriverInterface $driver = null)
+     {
+         $tmp = rtrim(sys_get_temp_dir(), '/\\') . '/';
+ 
