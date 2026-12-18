@@ -91,6 +91,9 @@
         "Keep the query string in sync with the query params (CVE-2026-149647)": "symfony/psr-http-message-bridge/cve-2026-149647-sync-query-string.patch",
         "Ignore the header names that contain underscores (CVE-2026-149648)": "symfony/psr-http-message-bridge/cve-2026-149648-ignore-underscore-headers.patch"
       },
+      "symfony/routing:5.4.59": {
+        "Add PHP 8.6 compatibility": "symfony/routing/php8.6-compatibility.patch"
+      },
       "tedivm/jshrink:1.1.0": {
         "Fix continue switch in Minifier": "tedivm/jshrink/fix-minifier-loop.patch",
         "Update to upstream version 1.3.2": "tedivm/jshrink/update-upstream-1.3.2.patch"
