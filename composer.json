@@ -50,6 +50,9 @@
       "lcobucci/jwt:4.3.0": {
         "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v4.patch"
       },
+      "league/csv:9.7.4": {
+        "Add PHP 8.6 compatibility": "league/csv/php8.6-compatibility.patch"
+      },
       "league/flysystem:1.1.10": {
         "Report malformed UTF-8 as a corrupted path (CVE-2026-102601)": "league/flysystem/cve-2026-102601-malformed-utf8-path.patch"
       },
