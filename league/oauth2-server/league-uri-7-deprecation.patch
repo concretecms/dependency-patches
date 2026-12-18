@@ -1,0 +1,27 @@
+From: Michele Locati <michele@locati.it>
+Date: Thu, 17 Dec 2026 16:55:09 +0100
+Subject: [PATCH] Avoid Uri::createFromString(), deprecated in league/uri 7
+
+- with PHP 8.4+ every call triggers a deprecation, because of the #[\Deprecated] attribute
+- Uri::new() does not exist in league/uri 6, which is still allowed
+
+--- a/src/RedirectUriValidators/RedirectUriValidator.php
++++ b/src/RedirectUriValidators/RedirectUriValidator.php
+@@ -63,7 +63,7 @@ class RedirectUriValidator implements RedirectUriValidatorInterface
+     private function isLoopbackUri($redirectUri)
+     {
+         try {
+-            $uri = Uri::createFromString($redirectUri);
++            $uri = method_exists(Uri::class, 'new') ? Uri::new($redirectUri) : Uri::createFromString($redirectUri);
+         } catch (SyntaxError $e) {
+             return false;
+         }
+@@ -113,7 +113,7 @@ class RedirectUriValidator implements RedirectUriValidatorInterface
+      */
+     private function parseUrlAndRemovePort($url)
+     {
+-        $uri = Uri::createFromString($url);
++        $uri = method_exists(Uri::class, 'new') ? Uri::new($url) : Uri::createFromString($url);
+ 
+         return (string) $uri->withPort(null);
+     }
