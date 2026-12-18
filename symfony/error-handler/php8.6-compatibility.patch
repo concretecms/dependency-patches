@@ -1,0 +1,71 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:20 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+
+--- a/Error/ClassNotFoundError.php
++++ b/Error/ClassNotFoundError.php
+@@ -26,7 +26,9 @@
+             'trace' => $previous->getTrace(),
+         ] as $property => $value) {
+             $refl = new \ReflectionProperty(\Error::class, $property);
+-            $refl->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $refl->setAccessible(true);
++            }
+             $refl->setValue($this, $value);
+         }
+     }
+--- a/Error/FatalError.php
++++ b/Error/FatalError.php
+@@ -73,7 +73,9 @@
+         ] as $property => $value) {
+             if (null !== $value) {
+                 $refl = new \ReflectionProperty(\Error::class, $property);
+-                $refl->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $refl->setAccessible(true);
++                }
+                 $refl->setValue($this, $value);
+             }
+         }
+--- a/Error/UndefinedFunctionError.php
++++ b/Error/UndefinedFunctionError.php
+@@ -26,7 +26,9 @@
+             'trace' => $previous->getTrace(),
+         ] as $property => $value) {
+             $refl = new \ReflectionProperty(\Error::class, $property);
+-            $refl->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $refl->setAccessible(true);
++            }
+             $refl->setValue($this, $value);
+         }
+     }
+--- a/Error/UndefinedMethodError.php
++++ b/Error/UndefinedMethodError.php
+@@ -26,7 +26,9 @@
+             'trace' => $previous->getTrace(),
+         ] as $property => $value) {
+             $refl = new \ReflectionProperty(\Error::class, $property);
+-            $refl->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $refl->setAccessible(true);
++            }
+             $refl->setValue($this, $value);
+         }
+     }
+--- a/ErrorHandler.php
++++ b/ErrorHandler.php
+@@ -191,7 +191,9 @@
+             $this->setDefaultLogger($bootstrappingLogger);
+         }
+         $traceReflector = new \ReflectionProperty(\Exception::class, 'trace');
+-        $traceReflector->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $traceReflector->setAccessible(true);
++        }
+         $this->configureException = \Closure::bind(static function ($e, $trace, $file = null, $line = null) use ($traceReflector) {
+             $traceReflector->setValue($e, $trace);
+             $e->file = $file ?? $e->file;
