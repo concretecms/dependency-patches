@@ -125,6 +125,9 @@
       },
       "zendframework/zend-validator:2.8.2": {
         "Fix idn_to_ascii/idn_to_utf8 deprecation warning": "zendframework/zend-validator/fix-idn_to_-deprecation-warning.patch"
+      },
+      "zircote/swagger-php:4.9.2": {
+        "Add PHP 8.6 compatibility": "zircote/swagger-php/php8.6-compatibility.patch"
       }
     }
   }
