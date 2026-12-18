@@ -105,7 +105,8 @@
         "Escape variables named like a macro import alias of another scope (CVE-2026-133771)": "twig/twig/cve-2026-133771-import-alias-autoescape.patch"
       },
       "wikimedia/less.php:1.8.2": {
-          "Add PHP 8.2 compatibility": "wikimedia/less.php/fix-php-8.2-compatibility.patch"
+          "Add PHP 8.2 compatibility": "wikimedia/less.php/fix-php-8.2-compatibility.patch",
+        "Add PHP 8.6 compatibility": "wikimedia/less.php/php8.6-compatibility.patch"
       },
       "zendframework/zend-code:2.6.3": {
         "Fix continue switch in FileGenerator and MethodReflection": "zendframework/zend-code/switch-continue.patch"

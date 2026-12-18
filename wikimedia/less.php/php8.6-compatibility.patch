@@ -1,0 +1,63 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:06:32 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- remove the default value of an optional parameter declared before a required one (deprecated since PHP 8.0)
+- don't call is_a() with a string (deprecated since PHP 8.6)
+
+--- a/lib/Less/Exception/Chunk.php
++++ b/lib/Less/Exception/Chunk.php
+@@ -25,7 +25,7 @@
+ 	 * @param Less_FileInfo|string $currentFile The file
+ 	 * @param integer $code The exception code
+ 	 */
+-	public function __construct($input, Exception $previous = null, $index = null, $currentFile = null, $code = 0){
++	public function __construct($input, ?Exception $previous = null, $index = null, $currentFile = null, $code = 0){
+ 
+ 		$this->message = 'ParseError: Unexpected input'; //default message
+ 
+--- a/lib/Less/Exception/Parser.php
++++ b/lib/Less/Exception/Parser.php
+@@ -36,7 +36,7 @@
+ 	 * @param Less_FileInfo|string $currentFile The file
+ 	 * @param integer $code The exception code
+ 	 */
+-	public function __construct($message = null, Exception $previous = null, $index = null, $currentFile = null, $code = 0){
++	public function __construct($message = null, ?Exception $previous = null, $index = null, $currentFile = null, $code = 0){
+ 
+ 		if (PHP_VERSION_ID < 50300) {
+ 			$this->previous = $previous;
+--- a/lib/Less/Functions.php
++++ b/lib/Less/Functions.php
+@@ -815,7 +815,7 @@
+ 	 * @param string $type
+ 	 */
+ 	private function _isa($n, $type) {
+-		return is_a($n, $type) ? new Less_Tree_Keyword('true') : new Less_Tree_Keyword('false');
++		return is_object($n) && is_a($n, $type) ? new Less_Tree_Keyword('true') : new Less_Tree_Keyword('false');
+ 	}
+ 
+ 	public function tint($color, $amount = null) {
+--- a/lib/Less/Parser.php
++++ b/lib/Less/Parser.php
+@@ -307,7 +307,7 @@
+ 	 */
+ 	private function getVariableValue($var)
+ 	{
+-		if (!is_a($var, 'Less_Tree')) {
++		if (!($var instanceof Less_Tree)) {
+ 			throw new Exception('var is not a Less_Tree object');
+ 		}
+ 
+--- a/lib/Less/Tree/Directive.php
++++ b/lib/Less/Tree/Directive.php
+@@ -17,7 +17,7 @@
+ 	public $debugInfo;
+ 	public $type = 'Directive';
+ 
+-	public function __construct($name, $value = null, $rules, $index = null, $currentFileInfo = null, $debugInfo = null ){
++	public function __construct($name, $value, $rules, $index = null, $currentFileInfo = null, $debugInfo = null ){
+ 		$this->name = $name;
+ 		$this->value = $value;
+ 		if( $rules ){
