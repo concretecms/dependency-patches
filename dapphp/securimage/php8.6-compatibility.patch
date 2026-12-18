@@ -1,0 +1,38 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:32 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use shell_exec() instead of the backtick operator (deprecated since PHP 8.5)
+- call imagedestroy() only before PHP 8.0 (deprecated since PHP 8.5)
+
+--- a/securimage.php
++++ b/securimage.php
+@@ -2430,7 +2430,9 @@
+                 .'a PHP error was sent to the browser.</strong>';
+         }
+ 
+-        imagedestroy($this->im);
++        if (\PHP_VERSION_ID < 80000) {
++            imagedestroy($this->im);
++        }
+         restore_error_handler();
+ 
+         if (!$this->no_exit) exit;
+@@ -3171,7 +3173,7 @@
+                                        $letter_file,
+                                        $this->getSoxEffectChain());
+ 
+-                    $data = `$sox_cmd`;
++                    $data = shell_exec($sox_cmd);
+ 
+                     $l = new WavFile();
+                     $l->setIgnoreChunkSizes(true);
+@@ -3436,7 +3438,7 @@
+                        $steps[$selSteps[1]],
+                        $sweep1[1]
+                        );
+-        $data = `$cmd`;
++        $data = shell_exec($cmd);
+ 
+         return $data;
+     }
