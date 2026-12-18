@@ -1,0 +1,28 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:38 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Storage/PhpRedis.php
++++ b/src/Storage/PhpRedis.php
+@@ -28,7 +28,7 @@
+      * @param string     $key    storage key
+      * @param int|null   $expire seconds until cache expiration
+      */
+-    public function __construct(Redis $client = null, $key = 'flysystem', $expire = null)
++    public function __construct(?Redis $client = null, $key = 'flysystem', $expire = null)
+     {
+         $this->client = $client ?: new Redis();
+         $this->key = $key;
+--- a/src/Storage/Predis.php
++++ b/src/Storage/Predis.php
+@@ -28,7 +28,7 @@
+      * @param string         $key    storage key
+      * @param int|null       $expire seconds until cache expiration
+      */
+-    public function __construct(Client $client = null, $key = 'flysystem', $expire = null)
++    public function __construct(?Client $client = null, $key = 'flysystem', $expire = null)
+     {
+         $this->client = $client ?: new Client();
+         $this->key = $key;
