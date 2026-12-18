@@ -1,0 +1,96 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:39 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- use the (bool) cast instead of (boolean) (deprecated since PHP 8.5)
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/Adapter/Ftp.php
++++ b/src/Adapter/Ftp.php
+@@ -384,7 +384,7 @@
+             return true;
+         }
+ 
+-        return (boolean) ftp_mkdir($connection, $directory);
++        return (bool) ftp_mkdir($connection, $directory);
+     }
+ 
+     /**
+--- a/src/FileExistsException.php
++++ b/src/FileExistsException.php
+@@ -18,7 +18,7 @@
+      * @param int           $code
+      * @param BaseException $previous
+      */
+-    public function __construct($path, $code = 0, BaseException $previous = null)
++    public function __construct($path, $code = 0, ?BaseException $previous = null)
+     {
+         $this->path = $path;
+ 
+--- a/src/FileNotFoundException.php
++++ b/src/FileNotFoundException.php
+@@ -18,7 +18,7 @@
+      * @param int        $code
+      * @param \Exception $previous
+      */
+-    public function __construct($path, $code = 0, BaseException $previous = null)
++    public function __construct($path, $code = 0, ?BaseException $previous = null)
+     {
+         $this->path = $path;
+ 
+--- a/src/Filesystem.php
++++ b/src/Filesystem.php
+@@ -360,7 +360,7 @@
+     /**
+      * @inheritdoc
+      */
+-    public function get($path, Handler $handler = null)
++    public function get($path, ?Handler $handler = null)
+     {
+         $path = Util::normalizePath($path);
+ 
+--- a/src/FilesystemInterface.php
++++ b/src/FilesystemInterface.php
+@@ -271,7 +271,7 @@
+      *
+      * @return Handler Either a file or directory handler.
+      */
+-    public function get($path, Handler $handler = null);
++    public function get($path, ?Handler $handler = null);
+ 
+     /**
+      * Register a plugin.
+--- a/src/Handler.php
++++ b/src/Handler.php
+@@ -25,7 +25,7 @@
+      * @param FilesystemInterface $filesystem
+      * @param string              $path
+      */
+-    public function __construct(FilesystemInterface $filesystem = null, $path = null)
++    public function __construct(?FilesystemInterface $filesystem = null, $path = null)
+     {
+         $this->path = $path;
+         $this->filesystem = $filesystem;
+--- a/src/MountManager.php
++++ b/src/MountManager.php
+@@ -639,7 +639,7 @@
+      *
+      * @return Handler Either a file or directory handler.
+      */
+-    public function get($path, Handler $handler = null)
++    public function get($path, ?Handler $handler = null)
+     {
+         list($prefix, $path) = $this->getPrefixAndPath($path);
+ 
+--- a/src/SafeStorage.php
++++ b/src/SafeStorage.php
+@@ -16,7 +16,7 @@
+ 
+     public function __construct()
+     {
+-        $this->hash = spl_object_hash($this);
++        $this->hash = spl_object_id($this);
+         static::$safeStorage[$this->hash] = [];
+     }
+ 
