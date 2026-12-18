@@ -78,6 +78,9 @@
         "Add PHP 8.1 compatibility": "sunra/php-simple-html-dom-parser/php8.1-compatibility.patch",
         "Fix the return types of HtmlDomParser::file_get_html() and str_get_html()": "sunra/php-simple-html-dom-parser/return-types.patch"
       },
+      "symfony/config:5.4.56": {
+        "Add PHP 8.6 compatibility": "symfony/config/php8.6-compatibility.patch"
+      },
       "symfony/http-foundation:5.4.56": {
         "Add PHP 8.6 compatibility": "symfony/http-foundation/php8.6-compatibility.patch"
       },
