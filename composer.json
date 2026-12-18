@@ -85,7 +85,8 @@
         "Add PHP 8.6 compatibility": "symfony/http-foundation/php8.6-compatibility.patch"
       },
       "symfony/http-foundation:5.4.59": {
-        "Add PHP 8.6 compatibility": "symfony/http-foundation/php8.6-compatibility.patch"
+        "Add PHP 8.6 compatibility": "symfony/http-foundation/php8.6-compatibility.patch",
+        "Avoid using null as an array offset": "symfony/http-foundation/null-array-offset.patch"
       },
       "symfony/psr-http-message-bridge:2.3.1": {
         "Keep the query string in sync with the query params (CVE-2026-149647)": "symfony/psr-http-message-bridge/cve-2026-149647-sync-query-string.patch",
