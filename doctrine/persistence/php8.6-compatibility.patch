@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:01:53 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/Mapping/Driver/MappingDriverChain.php
++++ b/src/Mapping/Driver/MappingDriverChain.php
+@@ -98,7 +98,7 @@
+         $driverClasses = [];
+ 
+         foreach ($this->drivers as $namespace => $driver) {
+-            $oid = spl_object_hash($driver);
++            $oid = spl_object_id($driver);
+ 
+             if (! isset($driverClasses[$oid])) {
+                 $driverClasses[$oid] = $driver->getAllClassNames();
