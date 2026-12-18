@@ -1,0 +1,44 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:28 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/Container.php
++++ b/Container.php
+@@ -1111,7 +1111,7 @@
+      * @param  \Closure|null  $callback
+      * @return void
+      */
+-    public function beforeResolving($abstract, Closure $callback = null)
++    public function beforeResolving($abstract, ?Closure $callback = null)
+     {
+         if (is_string($abstract)) {
+             $abstract = $this->getAlias($abstract);
+@@ -1131,7 +1131,7 @@
+      * @param  \Closure|null  $callback
+      * @return void
+      */
+-    public function resolving($abstract, Closure $callback = null)
++    public function resolving($abstract, ?Closure $callback = null)
+     {
+         if (is_string($abstract)) {
+             $abstract = $this->getAlias($abstract);
+@@ -1151,7 +1151,7 @@
+      * @param  \Closure|null  $callback
+      * @return void
+      */
+-    public function afterResolving($abstract, Closure $callback = null)
++    public function afterResolving($abstract, ?Closure $callback = null)
+     {
+         if (is_string($abstract)) {
+             $abstract = $this->getAlias($abstract);
+@@ -1390,7 +1390,7 @@
+      * @param  \Illuminate\Contracts\Container\Container|null  $container
+      * @return \Illuminate\Contracts\Container\Container|static
+      */
+-    public static function setInstance(ContainerContract $container = null)
++    public static function setInstance(?ContainerContract $container = null)
+     {
+         return static::$instance = $container;
+     }
