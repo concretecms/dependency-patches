@@ -1,0 +1,78 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:24 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+
+--- a/Controller/ArgumentResolver/ServiceValueResolver.php
++++ b/Controller/ArgumentResolver/ServiceValueResolver.php
+@@ -84,7 +84,9 @@
+             }
+ 
+             $r = new \ReflectionProperty($e, 'message');
+-            $r->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $r->setAccessible(true);
++            }
+             $r->setValue($e, $message);
+ 
+             throw $e;
+--- a/DataCollector/LoggerDataCollector.php
++++ b/DataCollector/LoggerDataCollector.php
+@@ -257,7 +257,7 @@
+             $exception = $log['context']['exception'];
+ 
+             if ($exception instanceof SilencedErrorContext) {
+-                if (isset($silencedLogs[$h = spl_object_hash($exception)])) {
++                if (isset($silencedLogs[$h = spl_object_id($exception)])) {
+                     continue;
+                 }
+                 $silencedLogs[$h] = true;
+@@ -336,7 +336,7 @@
+             if ($this->isSilencedOrDeprecationErrorLog($log)) {
+                 $exception = $log['context']['exception'];
+                 if ($exception instanceof SilencedErrorContext) {
+-                    if (isset($silencedLogs[$h = spl_object_hash($exception)])) {
++                    if (isset($silencedLogs[$h = spl_object_id($exception)])) {
+                         continue;
+                     }
+                     $silencedLogs[$h] = true;
+--- a/DataCollector/RouterDataCollector.php
++++ b/DataCollector/RouterDataCollector.php
+@@ -42,7 +42,7 @@
+             $this->data['redirect'] = true;
+             $this->data['url'] = $response->getTargetUrl();
+ 
+-            if ($this->controllers->contains($request)) {
++            if ($this->controllers->offsetExists($request)) {
+                 $this->data['route'] = $this->guessRoute($request, $this->controllers[$request]);
+             }
+         }
+--- a/EventListener/ErrorListener.php
++++ b/EventListener/ErrorListener.php
+@@ -102,7 +102,9 @@
+             } while ($prev = $wrapper->getPrevious());
+ 
+             $prev = new \ReflectionProperty($wrapper instanceof \Exception ? \Exception::class : \Error::class, 'previous');
+-            $prev->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $prev->setAccessible(true);
++            }
+             $prev->setValue($wrapper, $throwable);
+ 
+             throw $e;
+--- a/Exception/ControllerDoesNotReturnResponseException.php
++++ b/Exception/ControllerDoesNotReturnResponseException.php
+@@ -27,7 +27,9 @@
+         $this->file = $controllerDefinition['file'];
+         $this->line = $controllerDefinition['line'];
+         $r = new \ReflectionProperty(\Exception::class, 'trace');
+-        $r->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $r->setAccessible(true);
++        }
+         $r->setValue($this, array_merge([
+             [
+                 'line' => $line,
