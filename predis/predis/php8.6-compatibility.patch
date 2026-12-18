@@ -1,0 +1,233 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:50 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- use a colon instead of a semicolon after a case statement (deprecated since PHP 8.5)
+- call curl_close() only before PHP 8.0 (deprecated since PHP 8.5)
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/Client.php
++++ b/src/Client.php
+@@ -426,7 +426,7 @@
+      *
+      * @return Pipeline|array
+      */
+-    protected function createPipeline(array $options = null, $callable = null)
++    protected function createPipeline(?array $options = null, $callable = null)
+     {
+         if (isset($options['atomic']) && $options['atomic']) {
+             $class = 'Predis\Pipeline\Atomic';
+@@ -469,7 +469,7 @@
+      *
+      * @return MultiExecTransaction|array
+      */
+-    protected function createTransaction(array $options = null, $callable = null)
++    protected function createTransaction(?array $options = null, $callable = null)
+     {
+         $transaction = new MultiExecTransaction($this, $options);
+ 
+@@ -501,7 +501,7 @@
+      *
+      * @return PubSubConsumer|null
+      */
+-    protected function createPubSub(array $options = null, $callable = null)
++    protected function createPubSub(?array $options = null, $callable = null)
+     {
+         $pubsub = new PubSubConsumer($this, $options);
+ 
+--- a/src/Cluster/PredisStrategy.php
++++ b/src/Cluster/PredisStrategy.php
+@@ -26,7 +26,7 @@
+     /**
+      * @param DistributorInterface $distributor Optional distributor instance.
+      */
+-    public function __construct(DistributorInterface $distributor = null)
++    public function __construct(?DistributorInterface $distributor = null)
+     {
+         parent::__construct();
+ 
+--- a/src/Cluster/RedisStrategy.php
++++ b/src/Cluster/RedisStrategy.php
+@@ -28,7 +28,7 @@
+     /**
+      * @param HashGeneratorInterface $hashGenerator Hash generator instance.
+      */
+-    public function __construct(HashGeneratorInterface $hashGenerator = null)
++    public function __construct(?HashGeneratorInterface $hashGenerator = null)
+     {
+         parent::__construct();
+ 
+--- a/src/Command/Processor/KeyPrefixProcessor.php
++++ b/src/Command/Processor/KeyPrefixProcessor.php
+@@ -358,7 +358,7 @@
+                             }
+                             break;
+ 
+-                        case 'LIMIT';
++                        case 'LIMIT':
+                             $i += 2;
+                             break;
+                     }
+--- a/src/CommunicationException.php
++++ b/src/CommunicationException.php
+@@ -32,7 +32,7 @@
+         NodeConnectionInterface $connection,
+         $message = null,
+         $code = null,
+-        \Exception $innerException = null
++        ?\Exception $innerException = null
+     ) {
+         parent::__construct(
+             is_null($message) ? '' : $message,
+--- a/src/Connection/Aggregate/MasterSlaveReplication.php
++++ b/src/Connection/Aggregate/MasterSlaveReplication.php
+@@ -62,7 +62,7 @@
+     /**
+      * {@inheritdoc}
+      */
+-    public function __construct(ReplicationStrategy $strategy = null)
++    public function __construct(?ReplicationStrategy $strategy = null)
+     {
+         $this->strategy = $strategy ?: new ReplicationStrategy();
+     }
+--- a/src/Connection/Aggregate/PredisCluster.php
++++ b/src/Connection/Aggregate/PredisCluster.php
+@@ -34,7 +34,7 @@
+     /**
+      * @param StrategyInterface $strategy Optional cluster strategy.
+      */
+-    public function __construct(StrategyInterface $strategy = null)
++    public function __construct(?StrategyInterface $strategy = null)
+     {
+         $this->pool = array();
+         $this->strategy = $strategy ?: new PredisStrategy();
+--- a/src/Connection/Aggregate/RedisCluster.php
++++ b/src/Connection/Aggregate/RedisCluster.php
+@@ -60,7 +60,7 @@
+      */
+     public function __construct(
+         FactoryInterface $connections,
+-        StrategyInterface $strategy = null
++        ?StrategyInterface $strategy = null
+     ) {
+         $this->connections = $connections;
+         $this->strategy = $strategy ?: new RedisClusterStrategy();
+@@ -249,7 +249,7 @@
+      *
+      * @return array
+      */
+-    public function askSlotsMap(NodeConnectionInterface $connection = null)
++    public function askSlotsMap(?NodeConnectionInterface $connection = null)
+     {
+         if (!$connection && !$connection = $this->getRandomConnection()) {
+             return array();
+--- a/src/Connection/Aggregate/SentinelReplication.php
++++ b/src/Connection/Aggregate/SentinelReplication.php
+@@ -111,7 +111,7 @@
+         $service,
+         array $sentinels,
+         ConnectionFactoryInterface $connectionFactory,
+-        ReplicationStrategy $strategy = null
++        ?ReplicationStrategy $strategy = null
+     ) {
+         $this->sentinels = $sentinels;
+         $this->service = $service;
+--- a/src/Connection/CompositeStreamConnection.php
++++ b/src/Connection/CompositeStreamConnection.php
+@@ -31,7 +31,7 @@
+      */
+     public function __construct(
+         ParametersInterface $parameters,
+-        ProtocolProcessorInterface $protocol = null
++        ?ProtocolProcessorInterface $protocol = null
+     ) {
+         $this->parameters = $this->assertParameters($parameters);
+         $this->protocol = $protocol ?: new TextProtocolProcessor();
+--- a/src/Connection/WebdisConnection.php
++++ b/src/Connection/WebdisConnection.php
+@@ -74,7 +74,9 @@
+      */
+     public function __destruct()
+     {
+-        curl_close($this->resource);
++        if (\PHP_VERSION_ID < 80000) {
++            curl_close($this->resource);
++        }
+         phpiredis_reader_destroy($this->reader);
+     }
+ 
+--- a/src/Pipeline/ConnectionErrorProof.php
++++ b/src/Pipeline/ConnectionErrorProof.php
+@@ -95,14 +95,14 @@
+         foreach ($commands as $command) {
+             $cmdConnection = $connection->getConnection($command);
+ 
+-            if (isset($exceptions[spl_object_hash($cmdConnection)])) {
++            if (isset($exceptions[spl_object_id($cmdConnection)])) {
+                 continue;
+             }
+ 
+             try {
+                 $cmdConnection->writeRequest($command);
+             } catch (CommunicationException $exception) {
+-                $exceptions[spl_object_hash($cmdConnection)] = $exception;
++                $exceptions[spl_object_id($cmdConnection)] = $exception;
+             }
+         }
+ 
+@@ -110,7 +110,7 @@
+             $command = $commands->dequeue();
+ 
+             $cmdConnection = $connection->getConnection($command);
+-            $connectionHash = spl_object_hash($cmdConnection);
++            $connectionHash = spl_object_id($cmdConnection);
+ 
+             if (isset($exceptions[$connectionHash])) {
+                 $responses[$i] = $exceptions[$connectionHash];
+--- a/src/Profile/RedisProfile.php
++++ b/src/Profile/RedisProfile.php
+@@ -121,7 +121,7 @@
+     /**
+      * {@inheritdoc}
+      */
+-    public function setProcessor(ProcessorInterface $processor = null)
++    public function setProcessor(?ProcessorInterface $processor = null)
+     {
+         $this->processor = $processor;
+     }
+--- a/src/Protocol/Text/CompositeProtocolProcessor.php
++++ b/src/Protocol/Text/CompositeProtocolProcessor.php
+@@ -42,8 +42,8 @@
+      * @param ResponseReaderInterface    $reader     Response reader.
+      */
+     public function __construct(
+-        RequestSerializerInterface $serializer = null,
+-        ResponseReaderInterface $reader = null
++        ?RequestSerializerInterface $serializer = null,
++        ?ResponseReaderInterface $reader = null
+     ) {
+         $this->setRequestSerializer($serializer ?: new RequestSerializer());
+         $this->setResponseReader($reader ?: new ResponseReader());
+--- a/src/PubSub/Consumer.php
++++ b/src/PubSub/Consumer.php
+@@ -31,7 +31,7 @@
+      * @param ClientInterface $client  Client instance used by the consumer.
+      * @param array           $options Options for the consumer initialization.
+      */
+-    public function __construct(ClientInterface $client, array $options = null)
++    public function __construct(ClientInterface $client, ?array $options = null)
+     {
+         $this->checkCapabilities($client);
+ 
+--- a/src/Transaction/MultiExec.php
++++ b/src/Transaction/MultiExec.php
+@@ -45,7 +45,7 @@
+      * @param ClientInterface $client  Client instance used by the transaction.
+      * @param array           $options Initialization options.
+      */
+-    public function __construct(ClientInterface $client, array $options = null)
++    public function __construct(ClientInterface $client, ?array $options = null)
+     {
+         $this->assertClient($client);
+ 
