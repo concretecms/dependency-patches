@@ -1,0 +1,59 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:35 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+
+--- a/src/Storage/Adapter/AbstractAdapter.php
++++ b/src/Storage/Adapter/AbstractAdapter.php
+@@ -262,7 +262,7 @@
+     public function hasPlugin(Plugin\PluginInterface $plugin)
+     {
+         $registry = $this->getPluginRegistry();
+-        return $registry->contains($plugin);
++        return $registry->offsetExists($plugin);
+     }
+ 
+     /**
+@@ -271,7 +271,7 @@
+     public function addPlugin(Plugin\PluginInterface $plugin, $priority = 1)
+     {
+         $registry = $this->getPluginRegistry();
+-        if ($registry->contains($plugin)) {
++        if ($registry->offsetExists($plugin)) {
+             throw new Exception\LogicException(sprintf(
+                 'Plugin of type "%s" already registered',
+                 get_class($plugin)
+@@ -279,7 +279,7 @@
+         }
+ 
+         $plugin->attach($this->getEventManager(), $priority);
+-        $registry->attach($plugin);
++        $registry->offsetSet($plugin);
+ 
+         return $this;
+     }
+@@ -290,9 +290,9 @@
+     public function removePlugin(Plugin\PluginInterface $plugin)
+     {
+         $registry = $this->getPluginRegistry();
+-        if ($registry->contains($plugin)) {
++        if ($registry->offsetExists($plugin)) {
+             $plugin->detach($this->getEventManager());
+-            $registry->detach($plugin);
++            $registry->offsetUnset($plugin);
+         }
+         return $this;
+     }
+--- a/src/Storage/Plugin/Serializer.php
++++ b/src/Storage/Plugin/Serializer.php
+@@ -219,7 +219,7 @@
+     public function onGetCapabilitiesPost(PostEvent $event)
+     {
+         $baseCapabilities = $event->getResult();
+-        $index            = spl_object_hash($baseCapabilities);
++        $index            = spl_object_id($baseCapabilities);
+ 
+         if (! isset($this->capabilities[$index])) {
+             $this->capabilities[$index] = new Capabilities(
