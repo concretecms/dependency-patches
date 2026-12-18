@@ -1,0 +1,81 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:36 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/AbstractCsv.php
++++ b/src/AbstractCsv.php
+@@ -361,7 +361,7 @@
+      * @return int Returns the number of characters read from the handle
+      *             and passed through to the output.
+      */
+-    public function output(string $filename = null): int
++    public function output(?string $filename = null): int
+     {
+         if (null !== $filename) {
+             $this->sendHeaders($filename);
+--- a/src/InvalidArgument.php
++++ b/src/InvalidArgument.php
+@@ -25,7 +25,7 @@
+      *
+      * @deprecated since version 9.7.0
+      */
+-    public function __construct(string $message = '', int $code = 0, Throwable $previous = null)
++    public function __construct(string $message = '', int $code = 0, ?Throwable $previous = null)
+     {
+         parent::__construct($message, $code, $previous);
+     }
+--- a/src/Statement.php
++++ b/src/Statement.php
+@@ -57,7 +57,7 @@
+      *
+      * @throws Exception
+      */
+-    public static function create(callable $where = null, int $offset = 0, int $limit = -1): self
++    public static function create(?callable $where = null, int $offset = 0, int $limit = -1): self
+     {
+         $stmt = new self();
+         if (null !== $where) {
+--- a/src/Stream.php
++++ b/src/Stream.php
+@@ -234,7 +234,7 @@
+      *
+      * @throws InvalidArgument if the filter can not be appended
+      */
+-    public function appendFilter(string $filtername, int $read_write, array $params = null): void
++    public function appendFilter(string $filtername, int $read_write, ?array $params = null): void
+     {
+         $res = @stream_filter_append($this->stream, $filtername, $read_write, $params ?? []);
+         if (!is_resource($res)) {
+@@ -493,7 +493,7 @@
+      *
+      * @return int|false
+      */
+-    public function fwrite(string $str, int $length = null)
++    public function fwrite(string $str, ?int $length = null)
+     {
+         $args = [$this->stream, $str];
+         if (null !== $length) {
+--- a/src/SyntaxError.php
++++ b/src/SyntaxError.php
+@@ -30,7 +30,7 @@
+      *
+      * @deprecated since version 9.7.0
+      */
+-    public function __construct(string $message = '', int $code = 0, Throwable $previous = null)
++    public function __construct(string $message = '', int $code = 0, ?Throwable $previous = null)
+     {
+         parent::__construct($message, $code, $previous);
+     }
+--- a/src/UnavailableFeature.php
++++ b/src/UnavailableFeature.php
+@@ -25,7 +25,7 @@
+      *
+      * @deprecated since version 9.7.0
+      */
+-    public function __construct(string $message = '', int $code = 0, Throwable $previous = null)
++    public function __construct(string $message = '', int $code = 0, ?Throwable $previous = null)
+     {
+         parent::__construct($message, $code, $previous);
+     }
