@@ -95,6 +95,9 @@
         "Fix continue switch in Minifier": "tedivm/jshrink/fix-minifier-loop.patch",
         "Update to upstream version 1.3.2": "tedivm/jshrink/update-upstream-1.3.2.patch"
       },
+      "tedivm/stash:0.17.6": {
+        "Add PHP 8.6 compatibility": "tedivm/stash/php8.6-compatibility.patch"
+      },
       "twig/twig:3.11.3": {
         "Document template_from_string() sandbox caveats (CVE-2026-46634)": "twig/twig/cve-2026-46634-template-from-string-sandbox-caveats.patch",
         "Document sandbox resource exhaustion limits (CVE-2026-46627)": "twig/twig/cve-2026-46627-sandbox-resource-exhaustion-docs.patch",
