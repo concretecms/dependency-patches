@@ -1,0 +1,63 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:21 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/Debug/TraceableEventDispatcher.php
++++ b/Debug/TraceableEventDispatcher.php
+@@ -139,7 +139,7 @@
+             $this->callStack = new \SplObjectStorage();
+         }
+ 
+-        $currentRequestHash = $this->currentRequestHash = $this->requestStack && ($request = $this->requestStack->getCurrentRequest()) ? spl_object_hash($request) : '';
++        $currentRequestHash = $this->currentRequestHash = $this->requestStack && ($request = $this->requestStack->getCurrentRequest()) ? spl_object_id($request) : '';
+ 
+         if (null !== $this->logger && $event instanceof StoppableEventInterface && $event->isPropagationStopped()) {
+             $this->logger->debug(sprintf('The "%s" event is already stopped. No listeners have been called.', $eventName));
+@@ -177,7 +177,7 @@
+             return [];
+         }
+ 
+-        $hash = $request ? spl_object_hash($request) : null;
++        $hash = $request ? spl_object_id($request) : null;
+         $called = [];
+         foreach ($this->callStack as $listener) {
+             [$eventName, $requestHash] = $this->callStack->getInfo();
+@@ -205,7 +205,7 @@
+             return [];
+         }
+ 
+-        $hash = $request ? spl_object_hash($request) : null;
++        $hash = $request ? spl_object_id($request) : null;
+         $calledListeners = [];
+ 
+         if (null !== $this->callStack) {
+@@ -238,7 +238,7 @@
+     public function getOrphanedEvents(?Request $request = null): array
+     {
+         if ($request) {
+-            return $this->orphanedEvents[spl_object_hash($request)] ?? [];
++            return $this->orphanedEvents[spl_object_id($request)] ?? [];
+         }
+ 
+         if (!$this->orphanedEvents) {
+@@ -296,7 +296,7 @@
+             $this->wrappedListeners[$eventName][] = $wrappedListener;
+             $this->dispatcher->removeListener($eventName, $listener);
+             $this->dispatcher->addListener($eventName, $wrappedListener, $priority);
+-            $this->callStack->attach($wrappedListener, [$eventName, $this->currentRequestHash]);
++            $this->callStack->offsetSet($wrappedListener, [$eventName, $this->currentRequestHash]);
+         }
+     }
+ 
+@@ -322,7 +322,7 @@
+                     $this->logger->debug('Notified event "{event}" to listener "{listener}".', $context);
+                 }
+             } else {
+-                $this->callStack->detach($listener);
++                $this->callStack->offsetUnset($listener);
+             }
+ 
+             if (null !== $this->logger && $skipped) {
