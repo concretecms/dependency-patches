@@ -38,7 +38,8 @@
         "Prevent CaptureCache from writing outside public_dir (GHSA-f2f7-8c6f-xq76)": "laminas/laminas-cache/ghsa-f2f7-8c6f-xq76-capturecache-path-traversal.patch"
       },
       "laminas/laminas-code:3.4.1": {
-        "Add PHP 8.1 compatibility": "laminas/laminas-code/php8.1-compatibility.patch"
+        "Add PHP 8.1 compatibility": "laminas/laminas-code/php8.1-compatibility.patch",
+        "Add PHP 8.6 compatibility": "laminas/laminas-code/php8.6-compatibility.patch"
       },
       "lcobucci/jwt:3.4.5": {
         "Add PHP 8 compatibility": "lcobucci/jwt/php8-compatibility.patch"

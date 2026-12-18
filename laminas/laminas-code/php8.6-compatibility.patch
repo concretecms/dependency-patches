@@ -1,0 +1,159 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:37 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- use spl_object_id() instead of spl_object_hash() (deprecated since PHP 8.6)
+
+--- a/src/Generic/Prototype/PrototypeClassFactory.php
++++ b/src/Generic/Prototype/PrototypeClassFactory.php
+@@ -39,7 +39,7 @@
+      * @param PrototypeInterface[] $prototypes
+      * @param PrototypeGenericInterface $genericPrototype
+      */
+-    public function __construct($prototypes = [], PrototypeGenericInterface $genericPrototype = null)
++    public function __construct($prototypes = [], ?PrototypeGenericInterface $genericPrototype = null)
+     {
+         foreach ((array) $prototypes as $prototype) {
+             $this->addPrototype($prototype);
+--- a/src/Reflection/DocBlockReflection.php
++++ b/src/Reflection/DocBlockReflection.php
+@@ -91,7 +91,7 @@
+      * @param  null|DocBlockTagManager $tagManager
+      * @throws Exception\InvalidArgumentException
+      */
+-    public function __construct($commentOrReflector, DocBlockTagManager $tagManager = null)
++    public function __construct($commentOrReflector, ?DocBlockTagManager $tagManager = null)
+     {
+         if (! $tagManager) {
+             $tagManager = new DocBlockTagManager();
+--- a/src/Scanner/AnnotationScanner.php
++++ b/src/Scanner/AnnotationScanner.php
+@@ -60,7 +60,7 @@
+     public function __construct(
+         AnnotationManager $annotationManager,
+         $docComment,
+-        NameInformation $nameInformation = null
++        ?NameInformation $nameInformation = null
+     ) {
+         $this->annotationManager = $annotationManager;
+         $this->docComment        = $docComment;
+--- a/src/Scanner/CachingFileScanner.php
++++ b/src/Scanner/CachingFileScanner.php
+@@ -35,7 +35,7 @@
+      * @param  AnnotationManager $annotationManager
+      * @throws Exception\InvalidArgumentException
+      */
+-    public function __construct($file, AnnotationManager $annotationManager = null)
++    public function __construct($file, ?AnnotationManager $annotationManager = null)
+     {
+         if (! file_exists($file)) {
+             throw new Exception\InvalidArgumentException(sprintf(
+@@ -47,7 +47,7 @@
+         $file = realpath($file);
+ 
+         $cacheId = md5($file) . '/' . (isset($annotationManager)
+-            ? spl_object_hash($annotationManager)
++            ? spl_object_id($annotationManager)
+             : 'no-annotation');
+ 
+         if (isset(static::$cache[$cacheId])) {
+--- a/src/Scanner/ClassScanner.php
++++ b/src/Scanner/ClassScanner.php
+@@ -133,7 +133,7 @@
+      * @param  NameInformation|null $nameInformation
+      * @return ClassScanner
+      */
+-    public function __construct(array $classTokens, NameInformation $nameInformation = null)
++    public function __construct(array $classTokens, ?NameInformation $nameInformation = null)
+     {
+         $this->tokens          = $classTokens;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/ConstantScanner.php
++++ b/src/Scanner/ConstantScanner.php
+@@ -74,7 +74,7 @@
+      * @param array $constantTokens
+      * @param NameInformation $nameInformation
+      */
+-    public function __construct(array $constantTokens, NameInformation $nameInformation = null)
++    public function __construct(array $constantTokens, ?NameInformation $nameInformation = null)
+     {
+         $this->tokens = $constantTokens;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/DocBlockScanner.php
++++ b/src/Scanner/DocBlockScanner.php
+@@ -70,7 +70,7 @@
+      * @param  string $docComment
+      * @param null|NameInformation $nameInformation
+      */
+-    public function __construct($docComment, NameInformation $nameInformation = null)
++    public function __construct($docComment, ?NameInformation $nameInformation = null)
+     {
+         $this->docComment      = $docComment;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/FileScanner.php
++++ b/src/Scanner/FileScanner.php
+@@ -28,7 +28,7 @@
+      * @param  null|AnnotationManager $annotationManager
+      * @throws Exception\InvalidArgumentException
+      */
+-    public function __construct($file, AnnotationManager $annotationManager = null)
++    public function __construct($file, ?AnnotationManager $annotationManager = null)
+     {
+         $this->file = $file;
+         if (! file_exists($file)) {
+--- a/src/Scanner/MethodScanner.php
++++ b/src/Scanner/MethodScanner.php
+@@ -112,7 +112,7 @@
+      * @param  array $methodTokens
+      * @param NameInformation $nameInformation
+      */
+-    public function __construct(array $methodTokens, NameInformation $nameInformation = null)
++    public function __construct(array $methodTokens, ?NameInformation $nameInformation = null)
+     {
+         $this->tokens          = $methodTokens;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/ParameterScanner.php
++++ b/src/Scanner/ParameterScanner.php
+@@ -98,7 +98,7 @@
+      * @param  array $parameterTokens
+      * @param  NameInformation $nameInformation
+      */
+-    public function __construct(array $parameterTokens, NameInformation $nameInformation = null)
++    public function __construct(array $parameterTokens, ?NameInformation $nameInformation = null)
+     {
+         $this->tokens          = $parameterTokens;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/PropertyScanner.php
++++ b/src/Scanner/PropertyScanner.php
+@@ -106,7 +106,7 @@
+      * @param array $propertyTokens
+      * @param NameInformation $nameInformation
+      */
+-    public function __construct(array $propertyTokens, NameInformation $nameInformation = null)
++    public function __construct(array $propertyTokens, ?NameInformation $nameInformation = null)
+     {
+         $this->tokens = $propertyTokens;
+         $this->nameInformation = $nameInformation;
+--- a/src/Scanner/TokenArrayScanner.php
++++ b/src/Scanner/TokenArrayScanner.php
+@@ -55,7 +55,7 @@
+      * @param null|array $tokens
+      * @param null|AnnotationManager $annotationManager
+      */
+-    public function __construct($tokens, AnnotationManager $annotationManager = null)
++    public function __construct($tokens, ?AnnotationManager $annotationManager = null)
+     {
+         $this->tokens            = $tokens;
+         $this->annotationManager = $annotationManager;
+--- a/src/Scanner/Util.php
++++ b/src/Scanner/Util.php
+@@ -35,7 +35,7 @@
+      * @return void
+      * @throws Exception\InvalidArgumentException
+      */
+-    public static function resolveImports(&$value, $key = null, stdClass $data = null)
++    public static function resolveImports(&$value, $key = null, ?stdClass $data = null)
+     {
+         if (! is_object($data)
+             || ! property_exists($data, 'uses')
