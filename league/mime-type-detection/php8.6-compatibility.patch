@@ -1,0 +1,28 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:42 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/ExtensionMimeTypeDetector.php
++++ b/src/ExtensionMimeTypeDetector.php
+@@ -13,7 +13,7 @@
+      */
+     private $extensions;
+ 
+-    public function __construct(ExtensionToMimeTypeMap $extensions = null)
++    public function __construct(?ExtensionToMimeTypeMap $extensions = null)
+     {
+         $this->extensions = $extensions ?: new GeneratedExtensionToMimeTypeMap();
+     }
+--- a/src/FinfoMimeTypeDetector.php
++++ b/src/FinfoMimeTypeDetector.php
+@@ -41,7 +41,7 @@
+ 
+     public function __construct(
+         string $magicFile = '',
+-        ExtensionToMimeTypeMap $extensionMap = null,
++        ?ExtensionToMimeTypeMap $extensionMap = null,
+         ?int $bufferSampleSize = null,
+         array $inconclusiveMimetypes = self::INCONCLUSIVE_MIME_TYPES
+     ) {
