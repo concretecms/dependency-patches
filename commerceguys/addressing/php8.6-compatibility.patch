@@ -1,0 +1,50 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:14 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/AddressFormat/AddressFormatHelper.php
++++ b/src/AddressFormat/AddressFormatHelper.php
+@@ -27,7 +27,7 @@
+      *                 [locality, administrativeArea, postalCode]
+      *               ]
+      */
+-    public static function getGroupedFields($formatString, FieldOverrides $fieldOverrides = null)
++    public static function getGroupedFields($formatString, ?FieldOverrides $fieldOverrides = null)
+     {
+         $groupedFields = [];
+         $hiddenFields = $fieldOverrides ? $fieldOverrides->getHiddenFields() : [];
+--- a/src/Subdivision/SubdivisionRepository.php
++++ b/src/Subdivision/SubdivisionRepository.php
+@@ -47,7 +47,7 @@
+      * @param AddressFormatRepositoryInterface $addressFormatRepository The address format repository.
+      * @param string                           $definitionPath          Path to the subdivision definitions.
+      */
+-    public function __construct(AddressFormatRepositoryInterface $addressFormatRepository = null, $definitionPath = null)
++    public function __construct(?AddressFormatRepositoryInterface $addressFormatRepository = null, $definitionPath = null)
+     {
+         $this->addressFormatRepository = $addressFormatRepository ?: new AddressFormatRepository();
+         $this->definitionPath = $definitionPath ?: __DIR__ . '/../../resources/subdivision/';
+--- a/src/Validator/Constraints/AddressFormatConstraintValidator.php
++++ b/src/Validator/Constraints/AddressFormatConstraintValidator.php
+@@ -37,7 +37,7 @@
+      * @param AddressFormatRepositoryInterface $addressFormatRepository
+      * @param SubdivisionRepositoryInterface   $subdivisionRepository
+      */
+-    public function __construct(AddressFormatRepositoryInterface $addressFormatRepository = null, SubdivisionRepositoryInterface $subdivisionRepository = null)
++    public function __construct(?AddressFormatRepositoryInterface $addressFormatRepository = null, ?SubdivisionRepositoryInterface $subdivisionRepository = null)
+     {
+         $this->addressFormatRepository = $addressFormatRepository ?: new AddressFormatRepository();
+         $this->subdivisionRepository = $subdivisionRepository ?: new SubdivisionRepository();
+--- a/src/Validator/Constraints/CountryConstraintValidator.php
++++ b/src/Validator/Constraints/CountryConstraintValidator.php
+@@ -22,7 +22,7 @@
+      *
+      * @param CountryRepositoryInterface $countryRepository
+      */
+-    public function __construct(CountryRepositoryInterface $countryRepository = null)
++    public function __construct(?CountryRepositoryInterface $countryRepository = null)
+     {
+         $this->countryRepository = $countryRepository ?: new CountryRepository();
+     }
