@@ -68,7 +68,8 @@
         "Avoid each() in Getopt": "phpunit/phpunit/Getopt-each.patch"
       },
       "predis/predis:1.1.10": {
-        "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch"
+        "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch",
+        "Add PHP 8.6 compatibility": "predis/predis/php8.6-compatibility.patch"
       },
       "primal/color:1.0.1": {
         "Fix PHP 8 compatibility": "primal/color/php8-compatibility.patch"
