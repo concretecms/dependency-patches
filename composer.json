@@ -51,7 +51,8 @@
         "Zero-pad DER length bytes in ECDSA signature conversion (GHSA-g3gx-p6xp-9gxq)": "lcobucci/jwt/ghsa-g3gx-p6xp-9gxq-ecdsa-der-length-v4.patch"
       },
       "league/flysystem:1.1.10": {
-        "Report malformed UTF-8 as a corrupted path (CVE-2026-102601)": "league/flysystem/cve-2026-102601-malformed-utf8-path.patch"
+        "Report malformed UTF-8 as a corrupted path (CVE-2026-102601)": "league/flysystem/cve-2026-102601-malformed-utf8-path.patch",
+        "Add PHP 8.6 compatibility": "league/flysystem/php8.6-compatibility.patch"
       },
       "league/fractal:0.19.2": {
         "Add PHP 8.1 compatibility": "league/fractal/php8.1-compatibility.patch"
