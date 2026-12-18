@@ -1,0 +1,657 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:41 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+- call curl_close() only before PHP 8.0 (deprecated since PHP 8.5)
+- use http_get_last_response_headers() instead of $http_response_header (deprecated since PHP 8.5): before PHP 8.4 the error message no longer includes the HTTP status line
+
+--- a/src/OAuth/Common/Http/Client/CurlClient.php
++++ b/src/OAuth/Common/Http/Client/CurlClient.php
+@@ -128,14 +128,18 @@
+         if (false === $response) {
+             $errNo  = curl_errno($ch);
+             $errStr = curl_error($ch);
+-            curl_close($ch);
++            if (\PHP_VERSION_ID < 80000) {
++                curl_close($ch);
++            }
+             if (empty($errStr)) {
+                 throw new TokenResponseException('Failed to request resource.', $responseCode);
+             }
+             throw new TokenResponseException('cURL Error # '.$errNo.': '.$errStr, $responseCode);
+         }
+ 
+-        curl_close($ch);
++        if (\PHP_VERSION_ID < 80000) {
++            curl_close($ch);
++        }
+ 
+         return $response;
+     }
+--- a/src/OAuth/Common/Http/Client/StreamClient.php
++++ b/src/OAuth/Common/Http/Client/StreamClient.php
+@@ -65,9 +65,10 @@
+         if (false === $response) {
+             $lastError = error_get_last();
+             if (is_null($lastError)) {
++                $responseHeaders = function_exists('http_get_last_response_headers') ? http_get_last_response_headers() : null;
+                 throw new TokenResponseException(
+                     'Failed to request resource. HTTP Code: ' .
+-                    ((isset($http_response_header[0]))?$http_response_header[0]:'No response')
++                    ((isset($responseHeaders[0]))?$responseHeaders[0]:'No response')
+                 );
+             }
+             throw new TokenResponseException($lastError['message']);
+--- a/src/OAuth/Common/Service/AbstractService.php
++++ b/src/OAuth/Common/Service/AbstractService.php
+@@ -46,7 +46,7 @@
+      *
+      * @throws Exception
+      */
+-    protected function determineRequestUriFromPath($path, UriInterface $baseApiUri = null)
++    protected function determineRequestUriFromPath($path, ?UriInterface $baseApiUri = null)
+     {
+         if ($path instanceof UriInterface) {
+             $uri = $path;
+--- a/src/OAuth/OAuth1/Service/AbstractService.php
++++ b/src/OAuth/OAuth1/Service/AbstractService.php
+@@ -31,7 +31,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage);
+ 
+--- a/src/OAuth/OAuth1/Service/BitBucket.php
++++ b/src/OAuth/OAuth1/Service/BitBucket.php
+@@ -18,7 +18,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/Etsy.php
++++ b/src/OAuth/OAuth1/Service/Etsy.php
+@@ -21,7 +21,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/FitBit.php
++++ b/src/OAuth/OAuth1/Service/FitBit.php
+@@ -18,7 +18,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/FiveHundredPx.php
++++ b/src/OAuth/OAuth1/Service/FiveHundredPx.php
+@@ -32,7 +32,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth1/Service/Flickr.php
++++ b/src/OAuth/OAuth1/Service/Flickr.php
+@@ -20,7 +20,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+         if ($baseApiUri === null) {
+--- a/src/OAuth/OAuth1/Service/QuickBooks.php
++++ b/src/OAuth/OAuth1/Service/QuickBooks.php
+@@ -21,7 +21,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth1/Service/ScoopIt.php
++++ b/src/OAuth/OAuth1/Service/ScoopIt.php
+@@ -18,7 +18,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/Tumblr.php
++++ b/src/OAuth/OAuth1/Service/Tumblr.php
+@@ -18,7 +18,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/Twitter.php
++++ b/src/OAuth/OAuth1/Service/Twitter.php
+@@ -24,7 +24,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/Xing.php
++++ b/src/OAuth/OAuth1/Service/Xing.php
+@@ -18,7 +18,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth1/Service/Yahoo.php
++++ b/src/OAuth/OAuth1/Service/Yahoo.php
+@@ -19,7 +19,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         SignatureInterface $signature,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $signature, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/AbstractService.php
++++ b/src/OAuth/OAuth2/Service/AbstractService.php
+@@ -48,7 +48,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null,
++        ?UriInterface $baseApiUri = null,
+         $stateParameterInAutUrl = false,
+         $apiVersion = ""
+     ) {
+--- a/src/OAuth/OAuth2/Service/Amazon.php
++++ b/src/OAuth/OAuth2/Service/Amazon.php
+@@ -30,7 +30,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/BattleNet.php
++++ b/src/OAuth/OAuth2/Service/BattleNet.php
+@@ -38,7 +38,7 @@
+                                  ClientInterface $httpClient,
+                                  TokenStorageInterface $storage,
+                                  $scopes = array(),
+-                                 UriInterface $baseApiUri = null ) {
++                                 ?UriInterface $baseApiUri = null ) {
+                                  
+         parent::__construct( $credentials, $httpClient, $storage, 
+                              $scopes, $baseApiUri );
+--- a/src/OAuth/OAuth2/Service/Bitly.php
++++ b/src/OAuth/OAuth2/Service/Bitly.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Box.php
++++ b/src/OAuth/OAuth2/Service/Box.php
+@@ -23,7 +23,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Buffer.php
++++ b/src/OAuth/OAuth2/Service/Buffer.php
+@@ -22,7 +22,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+         if ($baseApiUri === null) {
+--- a/src/OAuth/OAuth2/Service/Dailymotion.php
++++ b/src/OAuth/OAuth2/Service/Dailymotion.php
+@@ -51,7 +51,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Deezer.php
++++ b/src/OAuth/OAuth2/Service/Deezer.php
+@@ -43,7 +43,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Delicious.php
++++ b/src/OAuth/OAuth2/Service/Delicious.php
+@@ -31,7 +31,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/DeviantArt.php
++++ b/src/OAuth/OAuth2/Service/DeviantArt.php
+@@ -38,7 +38,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Dropbox.php
++++ b/src/OAuth/OAuth2/Service/Dropbox.php
+@@ -23,7 +23,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/EveOnline.php
++++ b/src/OAuth/OAuth2/Service/EveOnline.php
+@@ -26,7 +26,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Facebook.php
++++ b/src/OAuth/OAuth2/Service/Facebook.php
+@@ -127,7 +127,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null,
++        ?UriInterface $baseApiUri = null,
+         $apiVersion = ""
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true, $apiVersion);
+--- a/src/OAuth/OAuth2/Service/Foursquare.php
++++ b/src/OAuth/OAuth2/Service/Foursquare.php
+@@ -19,7 +19,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/GitHub.php
++++ b/src/OAuth/OAuth2/Service/GitHub.php
+@@ -129,7 +129,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Google.php
++++ b/src/OAuth/OAuth2/Service/Google.php
+@@ -135,7 +135,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Harvest.php
++++ b/src/OAuth/OAuth2/Service/Harvest.php
+@@ -19,7 +19,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Heroku.php
++++ b/src/OAuth/OAuth2/Service/Heroku.php
+@@ -37,7 +37,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Hubic.php
++++ b/src/OAuth/OAuth2/Service/Hubic.php
+@@ -44,7 +44,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Instagram.php
++++ b/src/OAuth/OAuth2/Service/Instagram.php
+@@ -28,7 +28,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/JawboneUP.php
++++ b/src/OAuth/OAuth2/Service/JawboneUP.php
+@@ -54,7 +54,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Linkedin.php
++++ b/src/OAuth/OAuth2/Service/Linkedin.php
+@@ -38,7 +38,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Mailchimp.php
++++ b/src/OAuth/OAuth2/Service/Mailchimp.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Microsoft.php
++++ b/src/OAuth/OAuth2/Service/Microsoft.php
+@@ -55,7 +55,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Mondo.php
++++ b/src/OAuth/OAuth2/Service/Mondo.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Nest.php
++++ b/src/OAuth/OAuth2/Service/Nest.php
+@@ -32,7 +32,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Netatmo.php
++++ b/src/OAuth/OAuth2/Service/Netatmo.php
+@@ -42,7 +42,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/ParrotFlowerPower.php
++++ b/src/OAuth/OAuth2/Service/ParrotFlowerPower.php
+@@ -34,7 +34,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Paypal.php
++++ b/src/OAuth/OAuth2/Service/Paypal.php
+@@ -36,7 +36,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Pinterest.php
++++ b/src/OAuth/OAuth2/Service/Pinterest.php
+@@ -40,7 +40,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Pocket.php
++++ b/src/OAuth/OAuth2/Service/Pocket.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+         if ($baseApiUri === null) {
+--- a/src/OAuth/OAuth2/Service/Reddit.php
++++ b/src/OAuth/OAuth2/Service/Reddit.php
+@@ -39,7 +39,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/RunKeeper.php
++++ b/src/OAuth/OAuth2/Service/RunKeeper.php
+@@ -22,7 +22,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/SoundCloud.php
++++ b/src/OAuth/OAuth2/Service/SoundCloud.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Spotify.php
++++ b/src/OAuth/OAuth2/Service/Spotify.php
+@@ -34,7 +34,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Strava.php
++++ b/src/OAuth/OAuth2/Service/Strava.php
+@@ -46,7 +46,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         if (empty($scopes)) {
+             $scopes = array(self::SCOPE_PUBLIC);
+--- a/src/OAuth/OAuth2/Service/Ustream.php
++++ b/src/OAuth/OAuth2/Service/Ustream.php
+@@ -25,7 +25,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri, true);
+ 
+--- a/src/OAuth/OAuth2/Service/Vimeo.php
++++ b/src/OAuth/OAuth2/Service/Vimeo.php
+@@ -60,7 +60,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct(
+             $credentials,
+--- a/src/OAuth/OAuth2/Service/Vkontakte.php
++++ b/src/OAuth/OAuth2/Service/Vkontakte.php
+@@ -44,7 +44,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/OAuth2/Service/Yammer.php
++++ b/src/OAuth/OAuth2/Service/Yammer.php
+@@ -17,7 +17,7 @@
+         ClientInterface $httpClient,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         parent::__construct($credentials, $httpClient, $storage, $scopes, $baseApiUri);
+ 
+--- a/src/OAuth/ServiceFactory.php
++++ b/src/OAuth/ServiceFactory.php
+@@ -106,7 +106,7 @@
+         CredentialsInterface $credentials,
+         TokenStorageInterface $storage,
+         $scopes = array(),
+-        UriInterface $baseApiUri = null,
++        ?UriInterface $baseApiUri = null,
+         $apiVersion = ""
+     ) {
+         if (!$this->httpClient) {
+@@ -169,7 +169,7 @@
+         CredentialsInterface $credentials,
+         TokenStorageInterface $storage,
+         array $scopes,
+-        UriInterface $baseApiUri = null,
++        ?UriInterface $baseApiUri = null,
+         $apiVersion = ""
+     ) {
+         return new $serviceName(
+@@ -227,7 +227,7 @@
+         CredentialsInterface $credentials,
+         TokenStorageInterface $storage,
+         $scopes,
+-        UriInterface $baseApiUri = null
++        ?UriInterface $baseApiUri = null
+     ) {
+         if (!empty($scopes)) {
+             throw new Exception(
