@@ -34,6 +34,9 @@
         "Fix PHP 8 compatibility": "gettext/gettext/php8-compatibility.patch",
         "Fix wrong conversion in PhpCode": "gettext/gettext/fix-wrong-conversion.patch"
       },
+      "illuminate/support:8.83.27": {
+        "Add PHP 8.6 compatibility": "illuminate/support/php8.6-compatibility.patch"
+      },
       "laminas/laminas-cache:3.1.3": {
         "Prevent CaptureCache from writing outside public_dir (GHSA-f2f7-8c6f-xq76)": "laminas/laminas-cache/ghsa-f2f7-8c6f-xq76-capturecache-path-traversal.patch"
       },
