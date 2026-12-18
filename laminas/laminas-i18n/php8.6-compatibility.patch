@@ -1,0 +1,94 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:33 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/Translator/LoaderPluginManagerFactory.php
++++ b/src/Translator/LoaderPluginManagerFactory.php
+@@ -24,7 +24,7 @@
+      * @param null|array $options
+      * @return LoaderPluginManager
+      */
+-    public function __invoke(ContainerInterface $container, $name, array $options = null)
++    public function __invoke(ContainerInterface $container, $name, ?array $options = null)
+     {
+         $options = $options ?: [];
+         $pluginManager = new LoaderPluginManager($container, $options);
+--- a/src/Translator/Translator.php
++++ b/src/Translator/Translator.php
+@@ -289,7 +289,7 @@
+      * @param  CacheStorage|null $cache
+      * @return $this
+      */
+-    public function setCache(CacheStorage $cache = null)
++    public function setCache(?CacheStorage $cache = null)
+     {
+         $this->cache = $cache;
+ 
+--- a/src/Translator/TranslatorAwareInterface.php
++++ b/src/Translator/TranslatorAwareInterface.php
+@@ -11,7 +11,7 @@
+      * @param  string|null              $textDomain Default is null, which skips setTranslatorTextDomain
+      * @return $this
+      */
+-    public function setTranslator(TranslatorInterface $translator = null, $textDomain = null);
++    public function setTranslator(?TranslatorInterface $translator = null, $textDomain = null);
+ 
+     /**
+      * Returns translator used in object
+--- a/src/Translator/TranslatorAwareTrait.php
++++ b/src/Translator/TranslatorAwareTrait.php
+@@ -26,7 +26,7 @@
+      * @param string|null              $textDomain
+      * @return $this
+      */
+-    public function setTranslator(TranslatorInterface $translator = null, $textDomain = null)
++    public function setTranslator(?TranslatorInterface $translator = null, $textDomain = null)
+     {
+         $this->translator = $translator;
+ 
+--- a/src/Translator/TranslatorServiceFactory.php
++++ b/src/Translator/TranslatorServiceFactory.php
+@@ -19,7 +19,7 @@
+      * @param null|array $options
+      * @return Translator
+      */
+-    public function __invoke(ContainerInterface $container, $requestedName, array $options = null)
++    public function __invoke(ContainerInterface $container, $requestedName, ?array $options = null)
+     {
+         // Configure the translator
+         $config     = $container->get('config');
+--- a/src/Validator/PhoneNumber.php
++++ b/src/Validator/PhoneNumber.php
+@@ -101,7 +101,7 @@
+      * @param  string[]|null $types
+      * @return $this|string[]
+      */
+-    public function allowedTypes(array $types = null)
++    public function allowedTypes(?array $types = null)
+     {
+         if (null !== $types) {
+             $this->allowedTypes = $types;
+--- a/src/View/Helper/AbstractTranslatorHelper.php
++++ b/src/View/Helper/AbstractTranslatorHelper.php
+@@ -37,7 +37,7 @@
+      * @param  string|null     $textDomain Default is null, which skips setTranslatorTextDomain
+      * @return $this
+      */
+-    public function setTranslator(Translator $translator = null, $textDomain = null)
++    public function setTranslator(?Translator $translator = null, $textDomain = null)
+     {
+         $this->translator = $translator;
+         if (null !== $textDomain) {
+--- a/src/View/Helper/NumberFormat.php
++++ b/src/View/Helper/NumberFormat.php
+@@ -84,7 +84,7 @@
+         $formatType = null,
+         $locale = null,
+         $decimals = null,
+-        array $textAttributes = null
++        ?array $textAttributes = null
+     ) {
+         if (null === $locale) {
+             $locale = $this->getLocale();
