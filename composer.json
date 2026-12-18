@@ -30,6 +30,9 @@
       "egulias/email-validator:1.2.15": {
         "Fix access array offset on value of type null": "egulias/email-validator/access-array-offset-on-null.patch"
       },
+      "enshrined/svg-sanitize:1.1.1": {
+        "Add PHP 8.6 compatibility": "enshrined/svg-sanitize/php8.6-compatibility.patch"
+      },
       "gettext/gettext:3.5.9": {
         "Fix PHP 8 compatibility": "gettext/gettext/php8-compatibility.patch",
         "Fix wrong conversion in PhpCode": "gettext/gettext/fix-wrong-conversion.patch"
