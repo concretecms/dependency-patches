@@ -104,6 +104,9 @@
         "Fix sandbox includes with preloaded templates (CVE-2026-46638)": "twig/twig/cve-2026-46638-sandbox-include-preloaded-template.patch",
         "Escape variables named like a macro import alias of another scope (CVE-2026-133771)": "twig/twig/cve-2026-133771-import-alias-autoescape.patch"
       },
+      "voku/portable-ascii:1.6.1": {
+        "Add PHP 8.6 compatibility": "voku/portable-ascii/php8.6-compatibility.patch"
+      },
       "wikimedia/less.php:1.8.2": {
           "Add PHP 8.2 compatibility": "wikimedia/less.php/fix-php-8.2-compatibility.patch"
       },
