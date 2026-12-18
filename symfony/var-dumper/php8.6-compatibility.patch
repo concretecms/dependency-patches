@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:31 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/Dumper/ContextProvider/RequestContextProvider.php
++++ b/Dumper/ContextProvider/RequestContextProvider.php
+@@ -45,7 +45,7 @@
+             'uri' => $request->getUri(),
+             'method' => $request->getMethod(),
+             'controller' => $controller ? $this->cloner->cloneVar($controller) : $controller,
+-            'identifier' => spl_object_hash($request),
++            'identifier' => (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($request)) : \spl_object_hash($request)),
+         ];
+     }
+ }
