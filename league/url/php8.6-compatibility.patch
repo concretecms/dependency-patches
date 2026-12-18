@@ -1,0 +1,28 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:48 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/src/AbstractUrl.php
++++ b/src/AbstractUrl.php
+@@ -101,7 +101,7 @@
+     /**
+      * {@inheritdoc}
+      */
+-    public function getRelativeUrl(UrlInterface $ref_url = null)
++    public function getRelativeUrl(?UrlInterface $ref_url = null)
+     {
+         if (is_null($ref_url)) {
+             return $this->path->getUriComponent()
+--- a/src/UrlInterface.php
++++ b/src/UrlInterface.php
+@@ -60,7 +60,7 @@
+      *
+      * @return string
+      */
+-    public function getRelativeUrl(UrlInterface $ref_url = null);
++    public function getRelativeUrl(?UrlInterface $ref_url = null);
+ 
+     /**
+      * Compare two Url object and tells whether they can be considered equal
