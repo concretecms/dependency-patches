@@ -1,0 +1,87 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:01:51 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+- don't call is_a() with a string (deprecated since PHP 8.6)
+- avoid using null as an array offset (deprecated since PHP 8.5)
+
+--- a/lib/Doctrine/ORM/Persisters/Entity/JoinedSubclassPersister.php
++++ b/lib/Doctrine/ORM/Persisters/Entity/JoinedSubclassPersister.php
+@@ -58,7 +58,7 @@
+      */
+     private function getVersionedClassMetadata(): ClassMetadata
+     {
+-        if (isset($this->class->fieldMappings[$this->class->versionField]['inherited'])) {
++        if ($this->class->versionField !== null && isset($this->class->fieldMappings[$this->class->versionField]['inherited'])) {
+             $definingClassName = $this->class->fieldMappings[$this->class->versionField]['inherited'];
+ 
+             return $this->em->getClassMetadata($definingClassName);
+--- a/lib/Doctrine/ORM/Proxy/ProxyFactory.php
++++ b/lib/Doctrine/ORM/Proxy/ProxyFactory.php
+@@ -248,7 +248,9 @@
+                     continue;
+                 }
+ 
+-                $property->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $property->setAccessible(true);
++                }
+                 $property->setValue($proxy, $property->getValue($entity));
+             }
+         };
+@@ -287,7 +289,9 @@
+                     continue;
+                 }
+ 
+-                $property->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $property->setAccessible(true);
++                }
+                 $property->setValue($proxy, $property->getValue($original));
+             }
+         };
+--- a/lib/Doctrine/ORM/Query/SqlWalker.php
++++ b/lib/Doctrine/ORM/Query/SqlWalker.php
+@@ -1563,7 +1563,7 @@
+ 
+                     $sqlParts[] = $col . ' AS ' . $columnAlias;
+ 
+-                    $this->scalarResultAliasMap[$resultAlias][] = $columnAlias;
++                    $this->scalarResultAliasMap[$resultAlias ?? ''][] = $columnAlias;
+ 
+                     $this->rsm->addFieldResult($dqlAlias, $columnAlias, $fieldName, $class->name);
+ 
+@@ -1598,7 +1598,7 @@
+ 
+                             $sqlParts[] = $col . ' AS ' . $columnAlias;
+ 
+-                            $this->scalarResultAliasMap[$resultAlias][] = $columnAlias;
++                            $this->scalarResultAliasMap[$resultAlias ?? ''][] = $columnAlias;
+ 
+                             $this->rsm->addFieldResult($dqlAlias, $columnAlias, $fieldName, $subClassName);
+                         }
+--- a/lib/Doctrine/ORM/UnitOfWork.php
++++ b/lib/Doctrine/ORM/UnitOfWork.php
+@@ -3579,7 +3579,9 @@
+         foreach ($this->reflectionPropertiesGetter->getProperties($class->name) as $prop) {
+             $name = $prop->name;
+ 
+-            $prop->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $prop->setAccessible(true);
++            }
+ 
+             if (! isset($class->associationMappings[$name])) {
+                 if (! $class->isIdentifier($name)) {
+--- a/lib/Doctrine/ORM/Utility/IdentifierFlattener.php
++++ b/lib/Doctrine/ORM/Utility/IdentifierFlattener.php
+@@ -55,7 +55,7 @@
+         $flatId = [];
+ 
+         foreach ($class->identifier as $field) {
+-            if (isset($class->associationMappings[$field]) && isset($id[$field]) && is_a($id[$field], $class->associationMappings[$field]['targetEntity'])) {
++            if (isset($class->associationMappings[$field]) && isset($id[$field]) && is_object($id[$field]) && is_a($id[$field], $class->associationMappings[$field]['targetEntity'])) {
+                 $targetClassMetadata = $this->metadataFactory->getMetadataFor(
+                     $class->associationMappings[$field]['targetEntity']
+                 );
