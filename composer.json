@@ -73,6 +73,9 @@
       "primal/color:1.0.1": {
         "Fix PHP 8 compatibility": "primal/color/php8-compatibility.patch"
       },
+      "scssphp/scssphp:1.13.0": {
+        "Add PHP 8.6 compatibility": "scssphp/scssphp/php8.6-compatibility.patch"
+      },
       "sunra/php-simple-html-dom-parser:1.5.2": {
         "Fix minus in regular expressions": "sunra/php-simple-html-dom-parser/minus-in-regular-expressions.patch",
         "Add PHP 8.1 compatibility": "sunra/php-simple-html-dom-parser/php8.1-compatibility.patch",
