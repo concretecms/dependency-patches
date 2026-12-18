@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:01:46 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/lib/Doctrine/Common/Collections/ArrayCollection.php
++++ b/lib/Doctrine/Common/Collections/ArrayCollection.php
+@@ -410,7 +410,7 @@
+      */
+     public function __toString()
+     {
+-        return self::class . '@' . spl_object_hash($this);
++        return self::class . '@' . (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($this)) : \spl_object_hash($this));
+     }
+ 
+     /**
