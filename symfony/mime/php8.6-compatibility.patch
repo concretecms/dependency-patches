@@ -1,0 +1,93 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:28 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call ReflectionProperty::setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+
+--- a/Email.php
++++ b/Email.php
+@@ -508,7 +508,9 @@
+ 
+         // usage of reflection is a temporary workaround for missing getters that will be added in 6.2
+         $nameRef = new \ReflectionProperty(TextPart::class, 'name');
+-        $nameRef->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $nameRef->setAccessible(true);
++        }
+         $otherParts = $relatedParts = [];
+         foreach ($this->attachments as $attachment) {
+             $part = $this->createDataPart($attachment);
+--- a/Part/DataPart.php
++++ b/Part/DataPart.php
+@@ -152,7 +152,9 @@
+         $this->_parent = [];
+         foreach (['body', 'charset', 'subtype', 'disposition', 'name', 'encoding'] as $name) {
+             $r = new \ReflectionProperty(TextPart::class, $name);
+-            $r->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $r->setAccessible(true);
++            }
+             $this->_parent[$name] = $r->getValue($this);
+         }
+         $this->_headers = $this->getHeaders();
+@@ -163,7 +165,9 @@
+     public function __wakeup()
+     {
+         $r = new \ReflectionProperty(AbstractPart::class, 'headers');
+-        $r->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $r->setAccessible(true);
++        }
+         $r->setValue($this, $this->_headers);
+         unset($this->_headers);
+ 
+@@ -175,7 +179,9 @@
+                 throw new \BadMethodCallException('Cannot unserialize '.__CLASS__);
+             }
+             $r = new \ReflectionProperty(TextPart::class, $name);
+-            $r->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $r->setAccessible(true);
++            }
+             $r->setValue($this, $this->_parent[$name]);
+         }
+         unset($this->_parent);
+--- a/Part/Multipart/FormDataPart.php
++++ b/Part/Multipart/FormDataPart.php
+@@ -98,7 +98,9 @@
+ 
+         if (null === $r) {
+             $r = new \ReflectionProperty(TextPart::class, 'encoding');
+-            $r->setAccessible(true);
++            if (\PHP_VERSION_ID < 80100) {
++                $r->setAccessible(true);
++            }
+         }
+ 
+         $part->setDisposition('form-data');
+--- a/Part/SMimePart.php
++++ b/Part/SMimePart.php
+@@ -114,7 +114,9 @@
+     public function __wakeup(): void
+     {
+         $r = new \ReflectionProperty(AbstractPart::class, 'headers');
+-        $r->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $r->setAccessible(true);
++        }
+         $r->setValue($this, $this->_headers);
+         unset($this->_headers);
+     }
+--- a/Part/TextPart.php
++++ b/Part/TextPart.php
+@@ -208,7 +208,9 @@
+     public function __wakeup()
+     {
+         $r = new \ReflectionProperty(AbstractPart::class, 'headers');
+-        $r->setAccessible(true);
++        if (\PHP_VERSION_ID < 80100) {
++            $r->setAccessible(true);
++        }
+         $r->setValue($this, $this->_headers);
+         unset($this->_headers);
+     }
