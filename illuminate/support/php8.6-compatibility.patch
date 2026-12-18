@@ -1,0 +1,48 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:31 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/Str.php
++++ b/Str.php
+@@ -1004,7 +1004,7 @@
+      * @param  callable|null  $factory
+      * @return void
+      */
+-    public static function createUuidsUsing(callable $factory = null)
++    public static function createUuidsUsing(?callable $factory = null)
+     {
+         static::$uuidFactory = $factory;
+     }
+--- a/Testing/Fakes/NotificationFake.php
++++ b/Testing/Fakes/NotificationFake.php
+@@ -262,7 +262,7 @@
+      * @param  array|null  $channels
+      * @return void
+      */
+-    public function sendNow($notifiables, $notification, array $channels = null)
++    public function sendNow($notifiables, $notification, ?array $channels = null)
+     {
+         if (! $notifiables instanceof Collection && ! is_array($notifiables)) {
+             $notifiables = [$notifiables];
+--- a/helpers.php
++++ b/helpers.php
+@@ -181,7 +181,7 @@
+      * @param  callable|null  $callback
+      * @return mixed
+      */
+-    function optional($value = null, callable $callback = null)
++    function optional($value = null, ?callable $callback = null)
+     {
+         if (is_null($callback)) {
+             return new Optional($value);
+@@ -372,7 +372,7 @@
+      * @param  callable|null  $callback
+      * @return mixed
+      */
+-    function with($value, callable $callback = null)
++    function with($value, ?callable $callback = null)
+     {
+         return is_null($callback) ? $value : $callback($value);
+     }
