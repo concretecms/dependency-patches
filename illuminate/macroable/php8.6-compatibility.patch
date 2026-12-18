@@ -1,0 +1,19 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:34 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- call setAccessible() only before PHP 8.1 (deprecated since PHP 8.5)
+
+--- a/Traits/Macroable.php
++++ b/Traits/Macroable.php
+@@ -45,7 +45,9 @@
+ 
+         foreach ($methods as $method) {
+             if ($replace || ! static::hasMacro($method->name)) {
+-                $method->setAccessible(true);
++                if (\PHP_VERSION_ID < 80100) {
++                    $method->setAccessible(true);
++                }
+                 static::macro($method->name, $method->invoke($mixin));
+             }
+         }
