@@ -1,0 +1,73 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:05:54 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- use SplObjectStorage::offsetSet()/offsetExists()/offsetUnset() instead of attach()/contains()/detach() (deprecated since PHP 8.5)
+
+--- a/src/Analysis.php
++++ b/src/Analysis.php
+@@ -72,7 +72,7 @@
+ 
+     public function addAnnotation(object $annotation, Context $context): void
+     {
+-        if ($this->annotations->contains($annotation)) {
++        if ($this->annotations->offsetExists($annotation)) {
+             return;
+         }
+ 
+@@ -89,7 +89,7 @@
+                 $context->annotations[] = $annotation;
+             }
+         }
+-        $this->annotations->attach($annotation, $context);
++        $this->annotations->offsetSet($annotation, $context);
+         $blacklist = property_exists($annotation, '_blacklist') ? $annotation::$_blacklist : [];
+         foreach ($annotation as $property => $value) {
+             if (in_array($property, $blacklist)) {
+@@ -312,8 +312,8 @@
+         foreach ((array) $classes as $class) {
+             /** @var OA\AbstractAnnotation $annotation */
+             foreach ($this->annotations as $annotation) {
+-                if ($annotation instanceof $class && (!$strict || ($annotation->isRoot($class) && !$unique->contains($annotation)))) {
+-                    $unique->attach($annotation);
++                if ($annotation instanceof $class && (!$strict || ($annotation->isRoot($class) && !$unique->offsetExists($annotation)))) {
++                    $unique->offsetSet($annotation);
+                     $annotations[] = $annotation;
+                 }
+             }
+@@ -363,7 +363,7 @@
+         if ($annotation instanceof OA\AbstractAnnotation) {
+             return $annotation->_context;
+         }
+-        if ($this->annotations->contains($annotation) === false) {
++        if ($this->annotations->offsetExists($annotation) === false) {
+             throw new \Exception('Annotation not found');
+         }
+         $context = $this->annotations[$annotation];
+@@ -410,8 +410,8 @@
+         $result->merged = $this->merged();
+         $result->unmerged = new Analysis([], $this->context);
+         foreach ($this->annotations as $annotation) {
+-            if ($result->merged->annotations->contains($annotation) === false) {
+-                $result->unmerged->annotations->attach($annotation, $this->annotations[$annotation]);
++            if ($result->merged->annotations->offsetExists($annotation) === false) {
++                $result->unmerged->annotations->offsetSet($annotation, $this->annotations[$annotation]);
+             }
+         }
+ 
+--- a/src/Processors/Concerns/CollectorTrait.php
++++ b/src/Processors/Concerns/CollectorTrait.php
+@@ -30,11 +30,11 @@
+     {
+         $storage = new \SplObjectStorage();
+ 
+-        if ($storage->contains($annotation)) {
++        if ($storage->offsetExists($annotation)) {
+             return $storage;
+         }
+ 
+-        $storage->attach($annotation);
++        $storage->offsetSet($annotation);
+ 
+         foreach (array_merge($annotation::$_nested, ['allOf', 'anyOf', 'oneOf', 'callbacks']) as $properties) {
+             foreach ((array) $properties as $property) {
