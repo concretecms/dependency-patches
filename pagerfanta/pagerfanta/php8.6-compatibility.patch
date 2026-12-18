@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 16:57:50 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- make the implicitly nullable parameters explicit (deprecated since PHP 8.4)
+
+--- a/lib/Core/View/TemplateView.php
++++ b/lib/Core/View/TemplateView.php
+@@ -14,7 +14,7 @@
+      */
+     private $template;
+ 
+-    public function __construct(TemplateInterface $template = null)
++    public function __construct(?TemplateInterface $template = null)
+     {
+         $this->template = $template ?: $this->createDefaultTemplate();
+     }
