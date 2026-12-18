@@ -1,0 +1,17 @@
+From: Michele Locati <michele@locati.it>
+Date: Fri, 18 Dec 2026 17:00:16 +0100
+Subject: [PATCH] Add PHP 8.6 compatibility
+
+- avoid spl_object_hash() on PHP 8.1+ (deprecated since PHP 8.6)
+
+--- a/Adapter/ProxyAdapter.php
++++ b/Adapter/ProxyAdapter.php
+@@ -39,7 +39,7 @@
+     public function __construct(CacheItemPoolInterface $pool, string $namespace = '', int $defaultLifetime = 0)
+     {
+         $this->pool = $pool;
+-        $this->poolHash = $poolHash = spl_object_hash($pool);
++        $this->poolHash = $poolHash = (\PHP_VERSION_ID >= 80100 ? \sprintf('%016x0000000000000000', \spl_object_id($pool)) : \spl_object_hash($pool));
+         if ('' !== $namespace) {
+             \assert('' !== CacheItem::validateKey($namespace));
+             $this->namespace = $namespace;
