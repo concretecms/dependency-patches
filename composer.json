@@ -56,6 +56,12 @@
       "league/fractal:0.19.2": {
         "Add PHP 8.1 compatibility": "league/fractal/php8.1-compatibility.patch"
       },
+      "league/oauth2-server:8.5.4": {
+        "Avoid Uri::createFromString(), deprecated in league/uri 7": "league/oauth2-server/league-uri-7-deprecation.patch"
+      },
+      "league/oauth2-server:8.5.5": {
+        "Avoid Uri::createFromString(), deprecated in league/uri 7": "league/oauth2-server/league-uri-7-deprecation.patch"
+      },
       "league/url:3.3.5": {
         "Add PHP 8.1 compatibility": "league/url/php8.1-compatibility.patch",
         "Fix the PHPDoc of the setters of Url and UrlImmutable": "league/url/setters-phpdoc.patch"
