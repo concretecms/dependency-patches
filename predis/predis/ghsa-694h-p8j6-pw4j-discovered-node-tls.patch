@@ -1,0 +1,102 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Sat, 26 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Keep TLS settings on discovered cluster and replication nodes
+ (GHSA-694h-p8j6-pw4j)
+
+Backport of https://github.com/predis/predis/commit/807708c51765b18c855641e99f5b9c863acdaa8a
+and https://github.com/predis/predis/commit/a1690fad6021aa679fd75322d5a947ba254543f7
+
+Co-authored-by: Michał Fox <me@dualfroz.com>
+Co-authored-by: Till Krüss <till@kruss.io>
+
+--- a/src/Connection/Aggregate/MasterSlaveReplication.php
++++ b/src/Connection/Aggregate/MasterSlaveReplication.php
+@@ -315,6 +315,30 @@ class MasterSlaveReplication implements ReplicationInterface
+         }
+     }
+ 
++    /**
++     * Returns connection parameters copied from an existing node for a
++     * discovered peer reached on its own host and port.
++     *
++     * @param NodeConnectionInterface $connection Source node.
++     *
++     * @return array
++     */
++    private function getInheritedNodeParameters(NodeConnectionInterface $connection)
++    {
++        $inherited = array_diff_key(
++            $connection->getParameters()->toArray(),
++            array_flip(array('host', 'port', 'path', 'alias'))
++        );
++
++        // Discovered nodes are reached on the host and port reported by the
++        // server, so they cannot share a UNIX domain socket.
++        if (isset($inherited['scheme']) && $inherited['scheme'] === 'unix') {
++            unset($inherited['scheme']);
++        }
++
++        return $inherited;
++    }
++
+     /**
+      * Handles response from INFO.
+      *
+@@ -387,7 +411,7 @@ class MasterSlaveReplication implements ReplicationInterface
+                 $slaveConnection = $connectionFactory->create(array(
+                     'host' => $parameters['host'],
+                     'port' => $parameters['port'],
+-                ));
++                ) + $this->getInheritedNodeParameters($connection));
+ 
+                 $this->add($slaveConnection);
+             }
+@@ -413,7 +437,7 @@ class MasterSlaveReplication implements ReplicationInterface
+             'host' => $replication['master_host'],
+             'port' => $replication['master_port'],
+             'alias' => 'master',
+-        ));
++        ) + $this->getInheritedNodeParameters($connection));
+ 
+         $this->add($masterConnection);
+ 
+--- a/src/Connection/Aggregate/RedisCluster.php
++++ b/src/Connection/Aggregate/RedisCluster.php
+@@ -355,6 +355,10 @@ class RedisCluster implements ClusterInterface, \IteratorAggregate, \Countable
+     /**
+      * Creates a new connection instance from the given connection ID.
+      *
++     * Parameters such as the scheme, credentials or TLS options are copied
++     * from a connection already in the pool, so nodes discovered later on
++     * (slot map, -MOVED and -ASK redirections) are set up the same way.
++     *
+      * @param string $connectionID Identifier for the connection.
+      *
+      * @return NodeConnectionInterface
+@@ -362,11 +366,25 @@ class RedisCluster implements ClusterInterface, \IteratorAggregate, \Countable
+     protected function createConnection($connectionID)
+     {
+         $separator = strrpos($connectionID, ':');
++        $parameters = array();
++
++        if ($connection = reset($this->pool)) {
++            $parameters = array_diff_key(
++                $connection->getParameters()->toArray(),
++                array_flip(array('host', 'port', 'path', 'alias', 'slots'))
++            );
++
++            // Other nodes are reached on the host and port of the slot map,
++            // so they cannot share the UNIX domain socket of a known node.
++            if (isset($parameters['scheme']) && $parameters['scheme'] === 'unix') {
++                unset($parameters['scheme']);
++            }
++        }
+ 
+         return $this->connections->create(array(
+             'host' => substr($connectionID, 0, $separator),
+             'port' => substr($connectionID, $separator + 1),
+-        ));
++        ) + $parameters);
+     }
+ 
+     /**
