@@ -30,6 +30,11 @@
       "egulias/email-validator:1.2.15": {
         "Fix access array offset on value of type null": "egulias/email-validator/access-array-offset-on-null.patch"
       },
+      "egulias/email-validator:3.2.6": {
+        "Reject any data after a domain literal (GHSA-9h5m-6mj8-8r36)": "egulias/email-validator/ghsa-9h5m-6mj8-8r36-data-after-domain-literal.patch",
+        "Reject bare CRLF in RFC parser constructs (GHSA-gqww-hx7q-rvqm)": "egulias/email-validator/ghsa-gqww-hx7q-rvqm-bare-crlf.patch",
+        "Fix quadratic CPU use on long Unicode domain labels (GHSA-8fc8-4g95-gg3h)": "egulias/email-validator/ghsa-8fc8-4g95-gg3h-unicode-label-quadratic-time.patch"
+      },
       "gettext/gettext:3.5.9": {
         "Fix PHP 8 compatibility": "gettext/gettext/php8-compatibility.patch",
         "Fix wrong conversion in PhpCode": "gettext/gettext/fix-wrong-conversion.patch"
