@@ -23,6 +23,9 @@
       "doctrine/annotations:1.2.7": {
         "Fix access array offset on value of type null": "doctrine/annotations/access-array-offset-on-null.patch"
       },
+      "doctrine/event-manager:1.2.0": {
+        "Add PHP 8.6 compatibility": "doctrine/event-manager/php8.6-compatibility.patch"
+      },
       "doctrine/orm:2.5.14": {
         "Fix UnitOfWork::createEntity()": "doctrine/orm/UnitOfWork-createEntity-continue.patch",
         "Fix access array offset on value of type null": "doctrine/orm/access-array-offset-on-null.patch"
