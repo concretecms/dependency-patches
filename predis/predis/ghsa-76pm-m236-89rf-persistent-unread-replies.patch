@@ -1,0 +1,138 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Verify reused persistent streams before use
+ (GHSA-76pm-m236-89rf)
+
+Backport of https://github.com/predis/predis/commit/1d64fdba4f84ab27fbe15619eb43043530e3e8ef
+
+Co-authored-by: Till Krüss <tillkruss@users.noreply.github.com>
+
+--- a/src/Connection/StreamConnection.php
++++ b/src/Connection/StreamConnection.php
+@@ -12,6 +12,7 @@
+ namespace Predis\Connection;
+ 
+ use Predis\Command\CommandInterface;
++use Predis\Command\RawCommand;
+ use Predis\Response\Error as ErrorResponse;
+ use Predis\Response\ErrorInterface as ErrorResponseInterface;
+ use Predis\Response\Status as StatusResponse;
+@@ -42,13 +43,27 @@ class StreamConnection extends AbstractConnection
+      */
+     public function __destruct()
+     {
+-        if (isset($this->parameters->persistent) && $this->parameters->persistent) {
++        if ($this->isPersistent()) {
+             return;
+         }
+ 
+         $this->disconnect();
+     }
+ 
++    /**
++     * Returns whether the stream is persistent, by the same rules as the stream initializers.
++     *
++     * @return bool
++     */
++    private function isPersistent()
++    {
++        return false !== filter_var(
++            $this->parameters->persistent,
++            FILTER_VALIDATE_BOOLEAN,
++            FILTER_NULL_ON_FAILURE
++        );
++    }
++
+     /**
+      * {@inheritdoc}
+      */
+@@ -255,15 +270,84 @@ class StreamConnection extends AbstractConnection
+      */
+     public function connect()
+     {
+-        if (parent::connect() && $this->initCommands) {
+-            foreach ($this->initCommands as $command) {
+-                $response = $this->executeCommand($command);
++        if (parent::connect()) {
++            if ($this->isPersistent()) {
++                $this->initializePersistentStream();
++            } else {
++                $this->sendInitCommands();
++            }
++        }
++    }
++
++    /**
++     * Sends the init commands one by one, failing on the first error.
++     */
++    private function sendInitCommands()
++    {
++        foreach ($this->initCommands as $command) {
++            $this->handleInitCommandResponse($command, $this->executeCommand($command));
++        }
++    }
++
++    /**
++     * @param CommandInterface $command
++     * @param mixed            $response
++     */
++    private function handleInitCommandResponse(CommandInterface $command, $response)
++    {
++        if ($response instanceof ErrorResponseInterface) {
++            $this->onConnectionError("`{$command->getId()}` failed: $response", 0);
++        }
++    }
++
++    /**
++     * Sends the init commands on a persistent stream, which an earlier request may
++     * have left with unread replies or session state (e.g. MULTI or Pub/Sub).
++     *
++     * RESET clears the session state (Redis >= 6.2, its error is ignored on older
++     * versions) and the random ECHO proves that replies match their commands. The
++     * stream is replaced if that fails.
++     */
++    private function initializePersistentStream()
++    {
++        $socket = $this->getResource();
++        $metadata = stream_get_meta_data($socket);
++
++        if (!feof($socket) && !$metadata['unread_bytes']) {
++            $nonce = bin2hex(random_bytes(16));
++            $commands = array_merge(
++                array(new RawCommand(array('RESET'))),
++                $this->initCommands,
++                array(new RawCommand(array('ECHO', $nonce)))
++            );
++
++            $responses = array();
+ 
+-                if ($response instanceof ErrorResponseInterface) {
+-                    $this->onConnectionError("`{$command->getId()}` failed: $response", 0);
++            try {
++                foreach ($commands as $command) {
++                    $this->writeRequest($command);
+                 }
++
++                foreach ($commands as $command) {
++                    $responses[] = $this->readResponse($command);
++                }
++            } catch (\Throwable $e) {
++                // Unread replies can fail to parse in any way, the stream is replaced below.
++                $responses = array();
++            }
++
++            if ($responses && array_pop($responses) === $nonce) {
++                foreach ($this->initCommands as $i => $command) {
++                    $this->handleInitCommandResponse($command, $responses[$i + 1]);
++                }
++
++                return;
+             }
+         }
++
++        $this->disconnect();
++        parent::connect();
++        $this->sendInitCommands();
+     }
+ 
+     /**

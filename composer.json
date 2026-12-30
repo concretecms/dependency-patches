@@ -30,6 +30,11 @@
       "egulias/email-validator:1.2.15": {
         "Fix access array offset on value of type null": "egulias/email-validator/access-array-offset-on-null.patch"
       },
+      "egulias/email-validator:3.2.6": {
+        "Reject data after a domain literal (GHSA-9h5m-6mj8-8r36)": "egulias/email-validator/ghsa-9h5m-6mj8-8r36-data-after-domain-literal.patch",
+        "Reject bare CRLF in quoted strings, comments and domain literals (GHSA-gqww-hx7q-rvqm)": "egulias/email-validator/ghsa-gqww-hx7q-rvqm-bare-crlf.patch",
+        "Check the domain length before IDN-converting long labels (GHSA-8fc8-4g95-gg3h)": "egulias/email-validator/ghsa-8fc8-4g95-gg3h-long-unicode-label.patch"
+      },
       "gettext/gettext:3.5.9": {
         "Fix PHP 8 compatibility": "gettext/gettext/php8-compatibility.patch",
         "Fix wrong conversion in PhpCode": "gettext/gettext/fix-wrong-conversion.patch"
@@ -69,7 +74,8 @@
       },
       "predis/predis:1.1.10": {
         "Fix quadratic-time parsing of MONITOR events (GHSA-8hxw-46gv-qcm9)": "predis/predis/ghsa-8hxw-46gv-qcm9-monitor-quadratic-parsing.patch",
-        "Keep TLS settings on discovered cluster and replication nodes (GHSA-694h-p8j6-pw4j)": "predis/predis/ghsa-694h-p8j6-pw4j-discovered-node-tls.patch"
+        "Keep TLS settings on discovered cluster and replication nodes (GHSA-694h-p8j6-pw4j)": "predis/predis/ghsa-694h-p8j6-pw4j-discovered-node-tls.patch",
+        "Verify reused persistent streams before use (GHSA-76pm-m236-89rf)": "predis/predis/ghsa-76pm-m236-89rf-persistent-unread-replies.patch"
       },
       "primal/color:1.0.1": {
         "Fix PHP 8 compatibility": "primal/color/php8-compatibility.patch"

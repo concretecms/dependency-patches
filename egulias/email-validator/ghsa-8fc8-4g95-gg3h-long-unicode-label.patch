@@ -1,0 +1,48 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Check the domain length before IDN-converting long labels
+ (GHSA-8fc8-4g95-gg3h)
+
+Backport of https://github.com/egulias/EmailValidator/commit/e5e9c9f956ab8539002cc7c5569f119cd7b599b5
+
+Co-authored-by: Eduardo Gulias Davis <791806+egulias@users.noreply.github.com>
+
+--- a/src/Parser/DomainPart.php
++++ b/src/Parser/DomainPart.php
+@@ -191,6 +191,10 @@ class DomainPart extends PartParser
+                 return $literalResult;
+             }
+ 
++            if (strlen($domain . ((array) $this->lexer->token)['value']) > self::DOMAIN_MAX_LENGTH) {
++                return new InvalidEmail(new DomainTooLong(), ((array) $this->lexer->token)['value']);
++            }
++
+                 $labelCheck = $this->checkLabelLength();
+                 if ($labelCheck->isInvalid()) {
+                     return $labelCheck;
+@@ -202,6 +206,9 @@ class DomainPart extends PartParser
+             }
+ 
+             $domain .= ((array) $this->lexer->token)['value'];
++            if (strlen($domain) > self::DOMAIN_MAX_LENGTH) {
++                return new InvalidEmail(new DomainTooLong(), ((array) $this->lexer->token)['value']);
++            }
+ 
+             if (((array) $this->lexer->token)['type'] === EmailLexer::S_DOT && $this->lexer->isNextToken(EmailLexer::GENERIC)) {
+                 $tldMissing = false;
+@@ -307,9 +314,14 @@ class DomainPart extends PartParser
+ 
+     private function isLabelTooLong(string $label) : bool
+     {
++        if (strlen($label) > self::DOMAIN_MAX_LENGTH) {
++            return true;
++        }
++
+         if (preg_match('/[^\x00-\x7F]/', $label)) {
+             idn_to_ascii($label, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46, $idnaInfo);
+-            return (bool) ($idnaInfo['errors'] & IDNA_ERROR_LABEL_TOO_LONG);
++            return isset($idnaInfo['errors'])
++                && (bool) ($idnaInfo['errors'] & IDNA_ERROR_LABEL_TOO_LONG);
+         }
+         return strlen($label) > self::LABEL_MAX_LENGTH;
+     }

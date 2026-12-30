@@ -1,0 +1,84 @@
+From: Andrew Embler <andrew@concrete5.org>
+Date: Wed, 30 Dec 2026 12:00:00 +0000
+Subject: [PATCH] Reject bare CRLF in quoted strings, comments and domain
+ literals (GHSA-gqww-hx7q-rvqm)
+
+Backport of https://github.com/egulias/EmailValidator/commit/ca66ca0937958e32ec59ae55131761bea6ace3ed
+
+Co-authored-by: Eduardo Gulias Davis <791806+egulias@users.noreply.github.com>
+
+--- a/src/Parser/Comment.php
++++ b/src/Parser/Comment.php
+@@ -7,6 +7,7 @@ use Egulias\EmailValidator\Result\Result;
+ use Egulias\EmailValidator\Warning\QuotedPart;
+ use Egulias\EmailValidator\Result\InvalidEmail;
+ use Egulias\EmailValidator\Parser\CommentStrategy\CommentStrategy;
++use Egulias\EmailValidator\Result\Reason\CRLFX2;
+ use Egulias\EmailValidator\Result\Reason\UnclosedComment;
+ use Egulias\EmailValidator\Result\Reason\UnOpenedComment;
+ use Egulias\EmailValidator\Warning\Comment as WarningComment;
+@@ -47,6 +48,18 @@ class Comment extends PartParser
+         $moreTokens = true;
+         while ($this->commentStrategy->exitCondition($this->lexer, $this->openedParenthesis) && $moreTokens){
+ 
++            if (((array) $this->lexer->token)['type'] === EmailLexer::S_LF
++                || ((array) $this->lexer->token)['type'] === EmailLexer::S_CR
++            ) {
++                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
++            }
++
++            if (((array) $this->lexer->token)['type'] === EmailLexer::CRLF
++                && !$this->lexer->isNextTokenAny(array(EmailLexer::S_SP, EmailLexer::S_HTAB))
++            ) {
++                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
++            }
++
+             if ($this->lexer->isNextToken(EmailLexer::S_OPENPARENTHESIS)) {
+                 $this->openedParenthesis++;
+             }
+--- a/src/Parser/DomainLiteral.php
++++ b/src/Parser/DomainLiteral.php
+@@ -8,6 +8,7 @@ use Egulias\EmailValidator\Result\InvalidEmail;
+ use Egulias\EmailValidator\Warning\CFWSWithFWS;
+ use Egulias\EmailValidator\Warning\IPV6BadChar;
+ use Egulias\EmailValidator\Result\Reason\CRNoLF;
++use Egulias\EmailValidator\Result\Reason\CRLFX2;
+ use Egulias\EmailValidator\Warning\IPV6ColonEnd;
+ use Egulias\EmailValidator\Warning\IPV6MaxGroups;
+ use Egulias\EmailValidator\Warning\ObsoleteDTEXT;
+@@ -43,6 +44,12 @@ class DomainLiteral extends PartParser
+                 return new InvalidEmail(new ExpectingDTEXT(), ((array) $this->lexer->token)['value']);
+             }
+ 
++            if (((array) $this->lexer->token)['type'] === EmailLexer::CRLF
++                && !$this->lexer->isNextTokenAny(array(EmailLexer::S_SP, EmailLexer::S_HTAB))
++            ) {
++                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
++            }
++
+             $this->addObsoleteWarnings();
+ 
+             if ($this->lexer->isNextTokenAny(array(EmailLexer::S_OPENBRACKET, EmailLexer::S_OPENBRACKET))) {
+--- a/src/Parser/DoubleQuote.php
++++ b/src/Parser/DoubleQuote.php
+@@ -7,6 +7,7 @@ use Egulias\EmailValidator\Result\InvalidEmail;
+ use Egulias\EmailValidator\Warning\CFWSWithFWS;
+ use Egulias\EmailValidator\Warning\QuotedString;
+ use Egulias\EmailValidator\Result\Reason\ExpectingATEXT;
++use Egulias\EmailValidator\Result\Reason\CRLFX2;
+ use Egulias\EmailValidator\Result\Reason\UnclosedQuotedString;
+ use Egulias\EmailValidator\Result\Result;
+ 
+@@ -36,6 +37,12 @@ class DoubleQuote extends PartParser
+         $this->lexer->moveNext();
+ 
+         while (((array) $this->lexer->token)['type'] !== EmailLexer::S_DQUOTE && null !== ((array) $this->lexer->token)['type']) {
++            if (((array) $this->lexer->token)['type'] === EmailLexer::CRLF
++                && !$this->lexer->isNextTokenAny(array(EmailLexer::S_SP, EmailLexer::S_HTAB))
++            ) {
++                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
++            }
++
+             if (isset($special[((array) $this->lexer->token)['type']]) && $setSpecialsWarning) {
+                 $this->warnings[CFWSWithFWS::CODE] = new CFWSWithFWS();
+                 $setSpecialsWarning = false;
